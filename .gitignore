@@ -1,0 +1,14 @@
+# What building makes
+/target*/
+/dist/
+__pycache__/
+# Files that Photogon is measured against (scripts/references.sh)
+/references/
+# What systems and editors leave
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+# Working notes, not part of the program
+/PROGRESS.md

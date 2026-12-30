@@ -1,0 +1,46 @@
+[package]
+name = "photogon-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["raw"]
+# Camera RAW files. The decoder is LGPL-2.1; see docs/SPEC.md 20.1.
+raw = ["dep:rawler"]
+
+[dependencies]
+ag-psd.workspace = true
+bytemuck = "1.25"
+cosmic-text.workspace = true
+hayro.workspace = true
+flate2.workspace = true
+pdf-writer.workspace = true
+rhai.workspace = true
+heifer.workspace = true
+i_overlay.workspace = true
+image.workspace = true
+jpeg-encoder.workspace = true
+kurbo.workspace = true
+moxcms.workspace = true
+rawler = { workspace = true, optional = true }
+ravif.workspace = true
+png.workspace = true
+rayon.workspace = true
+resvg.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+spellbook = "0.4.2"
+thiserror.workspace = true
+tiff.workspace = true
+zune-jpeg.workspace = true
+tiny-skia.workspace = true
+ttf-parser.workspace = true
+webp.workspace = true
+zip.workspace = true
+hyphenation = { version = "0.8.4", features = ["embed_en-us"] }
+
+[lints]
+workspace = true

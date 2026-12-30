@@ -1,0 +1,18 @@
+[package]
+name = "photogon-ai"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+rayon.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tract-linalg.workspace = true
+tract-onnx.workspace = true
+zip.workspace = true
+
+[lints]
+workspace = true

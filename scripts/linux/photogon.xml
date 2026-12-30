@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-photogon">
+    <comment>Photogon project</comment>
+    <glob pattern="*.photogon"/>
+    <!-- What the program was called at 0.1.0. -->
+    <glob pattern="*.lamina"/>
+  </mime-type>
+</mime-info>

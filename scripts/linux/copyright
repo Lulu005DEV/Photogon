@@ -1,0 +1,14 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Photogon
+Source: https://github.com/Lulu005DEV/Photogon
+
+Files: *
+Copyright: 2026 Lulu005DEV
+License: GPL-3
+ Photogon is free software: you can redistribute it and/or modify it under the
+ terms of the GNU General Public License, version 3, as published by the Free
+ Software Foundation. It comes with no warranty.
+ .
+ On Debian systems the text of that license is in
+ /usr/share/common-licenses/GPL-3. The libraries in the program and their
+ licenses are in /usr/share/doc/photogon/THIRD-PARTY.txt.gz.

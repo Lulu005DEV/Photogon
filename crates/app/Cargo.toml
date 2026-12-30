@@ -1,0 +1,124 @@
+[package]
+name = "photogon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Photogon, a layered image editor"
+default-run = "photogon"
+
+[dependencies]
+photogon-core.workspace = true
+# The optional trained models. The models themselves are downloaded.
+photogon-ai.workspace = true
+eframe.workspace = true
+egui.workspace = true
+kurbo.workspace = true
+env_logger.workspace = true
+log.workspace = true
+rayon.workspace = true
+rfd.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sysinfo.workspace = true
+# Reads a picture copied in another program when Paste is chosen from a menu.
+arboard.workspace = true
+
+# Reads one pixel anywhere on the desktop, for the Eyedropper. Windows only.
+[target.'cfg(windows)'.dependencies]
+xcap.workspace = true
+# How a pen leans and is turned: the window library does not tell. It holds
+# the Windows Ink calls, which are not safe Rust, away from this code.
+octotablet.workspace = true
+
+# The menu at the top of the screen, whose Quit has to ask about unsaved work.
+[target.'cfg(target_os = "macos")'.dependencies]
+muda.workspace = true
+winit.workspace = true
+
+[build-dependencies]
+winresource.workspace = true
+
+[dev-dependencies]
+egui_kittest.workspace = true
+image.workspace = true
+photogon-core.workspace = true
+
+[lints]
+workspace = true
+
+# `cargo packager --release` turns the built program into an NSIS installer.
+[package.metadata.packager]
+product-name = "Photogon"
+identifier = "org.photogon.editor"
+publisher = "Photogon"
+formats = ["nsis"]
+icons = ["../../assets/icon.ico"]
+out-dir = "../../dist"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["photogon"]
+name = "Photogon project"
+description = "Photogon project"
+
+# Files saved by 0.1.0, when the program was called Lamina, still open.
+[[package.metadata.packager.file-associations]]
+extensions = ["lamina"]
+name = "Photogon project (old name)"
+description = "Photogon project saved by version 0.1.0"
+
+[package.metadata.packager.nsis]
+installer-icon = "../../assets/icon.ico"
+# The uninstaller offers a "Delete the application data" box, off by default:
+# the settings folder (brushes, styles, recent files, recovery files), the
+# downloaded models, and the copy of the 0.1.0 settings kept under the old name.
+# Left off, all stay: an update may run the uninstaller first.
+# Backslashes: with "/" NSIS's RMDir /r silently removed nothing (seen under Wine).
+appdata-paths = ["$APPDATA\\$PRODUCTNAME", "$LOCALAPPDATA\\$PRODUCTNAME\\models", "$APPDATA\\Lamina"]
+# Two things the template does not do (cargo-packager 0.11.8):
+# 1. Its uninstaller skips file associations (it loops over `association.ext`),
+#    so they are removed here. Its macro leaves each `.ext` key behind to hold
+#    a backup value; the key goes too when no other program had the extension
+#    (after installing twice, the "backup" is Photogon's own class: that goes).
+#    The template also leaves its install-folder key (`Software\Photogon\...`).
+# 2. On install: version 0.1.0 was installed as "Lamina". Photogon replaces it:
+#    the old uninstaller runs silently first (it removes the program, its
+#    shortcuts and its file association, and never touches settings or
+#    projects), so the two do not sit side by side. Settings are copied by the
+#    program on first start.
+preinstall-section = """
+Section un.RemoveAssociation
+  !insertmacro APP_UNASSOCIATE "photogon" "Photogon project"
+  !insertmacro APP_UNASSOCIATE "lamina" "Photogon project (old name)"
+  DeleteRegValue SHCTX "Software\\Classes\\.photogon" "Photogon project_backup"
+  ReadRegStr $R0 SHCTX "Software\\Classes\\.photogon" ""
+  StrCmp $R0 "Photogon project" +2 0
+  StrCmp $R0 "" 0 +2
+    DeleteRegKey SHCTX "Software\\Classes\\.photogon"
+  DeleteRegValue SHCTX "Software\\Classes\\.lamina" "Photogon project (old name)_backup"
+  ReadRegStr $R0 SHCTX "Software\\Classes\\.lamina" ""
+  StrCmp $R0 "Photogon project (old name)" +2 0
+  StrCmp $R0 "" 0 +2
+    DeleteRegKey SHCTX "Software\\Classes\\.lamina"
+  DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
+  DeleteRegKey /ifempty SHCTX "Software\\${MANUFACTURER}"
+SectionEnd
+
+Section ReplaceOldInstall
+  ReadRegStr $0 SHCTX "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Lamina" "InstallLocation"
+  StrCmp $0 "" old_install_done
+  ; The value is stored in quotes.
+  StrCpy $1 $0 -1 1
+  IfFileExists "$1\\uninstall.exe" 0 old_install_done
+  ExecWait '"$1\\uninstall.exe" /S _?=$1'
+  Delete "$1\\uninstall.exe"
+  RMDir "$1"
+  ; What the old installer left in the registry: its file association and its
+  ; install-folder key. Photogon registers the extension again right after.
+  DeleteRegKey SHCTX "Software\\Classes\\.lamina"
+  DeleteRegKey SHCTX "Software\\Classes\\Lamina project"
+  DeleteRegKey SHCTX "Software\\Lamina"
+  old_install_done:
+SectionEnd
+"""

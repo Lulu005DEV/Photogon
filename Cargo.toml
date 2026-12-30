@@ -1,0 +1,96 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/ai", "crates/app", "crates/compare"]
+
+[workspace.package]
+version = "0.4.4"
+edition = "2024"
+rust-version = "1.95"
+license = "GPL-3.0-only"
+repository = "https://github.com/Lulu005DEV/Photogon"
+
+[workspace.dependencies]
+photogon-core = { path = "crates/core" }
+photogon-ai = { path = "crates/ai" }
+ag-psd = "0.3.0"
+# The same version and features egui-winit already uses, so nothing new is built.
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+cosmic-text = "0.19.0"
+eframe = "0.38.0"
+egui = { version = "0.38.0", features = ["monochrome_emoji_fonts"] }
+egui_kittest = { version = "0.38.0", features = ["wgpu", "eframe"] }
+env_logger = "0.11"
+hayro = "0.10.0"
+flate2 = "1.1.11"
+pdf-writer = "0.16.0"
+rhai = { version = "1.27.0", default-features = false, features = ["std"] }
+heifer = { version = "1.6.2", default-features = false, features = ["avif"] }
+i_overlay = "9.3.0"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "bmp", "gif", "tiff", "tga", "webp", "exr", "hdr"] }
+# Progressive JPEG and tuned Huffman tables, which the image crate lacks.
+jpeg-encoder = "0.7.1"
+kurbo = "0.13.1"
+log = "0.4"
+moxcms = { version = "0.8.1", features = ["extended_range"] }
+ravif = { version = "0.13.0", default-features = false, features = ["threading"] }
+rawler = { version = "0.8.0", default-features = false }
+resvg = { version = "0.51.0", default-features = false, features = ["svgz", "text", "system-fonts", "raster-images"] }
+# The version the image crate already uses; written to directly for indexed PNG.
+png = "0.18.1"
+rayon = "1.12"
+rfd = "0.18.0"
+serde = { version = "1", features = ["derive"] }
+# The system's version, the processor and the memory, for a test report; asking
+# Windows for them takes calls that are not safe Rust.
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+serde_json = "1"
+# Checks a downloaded model against its published fingerprint.
+sha2 = { version = "0.11.3", default-features = false }
+thiserror = "2"
+# Runs the optional models. Rust, with its fastest loops in assembly.
+tract-linalg = { version = "0.23.12", features = ["multithread-mm"] }
+tract-onnx = { version = "0.23.12", default-features = false }
+tiny-skia = "0.12.0"
+# Style names and variable-font axes; the same version fontdb already uses.
+ttf-parser = "0.25.1"
+tiff = { version = "0.11.3", default-features = false, features = ["deflate", "lzw"] }
+webp = { version = "0.3.1", default-features = false }
+winresource = "0.1"
+# The menu at the top of a Mac's screen.
+muda = { version = "0.22.3", default-features = false }
+# The version eframe uses.
+winit = { version = "0.30.13", default-features = false }
+xcap = { version = "0.10.0", default-features = false }
+octotablet = { version = "0.1.0", default-features = false, features = ["windows-ink"] }
+# Reads the four inks of CMYK JPEG files; the version the image crate uses.
+zune-jpeg = "0.5.17"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+todo = "deny"
+unimplemented = "deny"
+
+# Pixel loops are unusably slow without optimisation, so dependencies and the
+# core crate are optimised in development builds too.
+# Test binaries are many and large; line tables are enough for backtraces.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.photogon-core]
+opt-level = 2
+
+[profile.dev.package.photogon-compare]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true

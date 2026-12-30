@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.photogon.editor</id>
+  <name>Photogon</name>
+  <summary>Edit pictures with layers, masks and adjustments</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <developer id="io.github.lulu005dev">
+    <name>Lulu005DEV</name>
+  </developer>
+  <description>
+    <p>
+      Photogon is a free image editor with layers, masks, adjustment layers,
+      layer styles, smart objects, brushes, text and shapes. It opens and
+      saves PSD files, develops raw photos and works at 8, 16 and 32 bits.
+    </p>
+    <p>
+      Everything runs on your own computer, without an account.
+    </p>
+  </description>
+  <launchable type="desktop-id">photogon.desktop</launchable>
+  <url type="homepage">https://github.com/Lulu005DEV/Photogon</url>
+  <url type="bugtracker">https://github.com/Lulu005DEV/Photogon/issues</url>
+  <provides>
+    <binary>photogon</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
