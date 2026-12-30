@@ -4,7 +4,9 @@ A free, open-source image editor for Windows, Mac and Linux, written in Rust. It
 layers, brushes, text and shapes, opens and saves PSD files and develops raw photos. Everything runs on your own
 computer, without an account.
 
-![Photogon's window with a picture made of several layers](docs/pictures/main-window.png)
+[![Photogon in motion: layers, moving the sun, bending a curve, recoloring a balloon, filters](docs/pictures/trailer.webp)](docs/photogon-trailer.mp4)
+
+**[▶ Watch the trailer with sound](docs/photogon-trailer.mp4)** (40 seconds)
 
 ## Download
 
@@ -76,6 +78,8 @@ chmod +x photogon_0.4.4_x86_64.AppImage
 If it says that FUSE is missing, put `--appimage-extract-and-run` behind the second line. To remove it, delete the file.
 
 ## What it can do
+
+![Photogon's window with a picture made of several layers](docs/pictures/main-window.png)
 
 - **Layers:** groups, masks, clipping, adjustment and fill layers, layer styles, smart objects with filters, frames,
   artboards
