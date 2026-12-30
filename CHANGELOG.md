@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 (30 December 2026)
+
+- **Object Selection keeps thin edges.** A stripe, a rim or an outline that is only a few pixels wide at the edge of an object, such as the outermost
+  stripe of a balloon, was left behind when its color was different from the rest. Now the colors of the object and those around it are kept apart
+  instead of averaged, and a thin strip that is like nothing around it goes with the object. Manes, fur and other rough edges are followed more closely, too.
+
 ## 0.4.4 (30 December 2026)
 
 - **Photogon is on GitHub**, free and open source under the GNU General Public License, version 3.
