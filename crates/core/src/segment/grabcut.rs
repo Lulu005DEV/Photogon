@@ -154,19 +154,3 @@ fn neighbour_weights(image: &Image, gamma: f64) -> Vec<(usize, usize, f64)> {
         })
         .collect()
 }
-
-/// Hints for a box: outside is background, inside undecided.
-pub fn box_hints(w: usize, h: usize, rect: (usize, usize, usize, usize)) -> Vec<Hint> {
-    let (x0, y0, bw, bh) = rect;
-    (0..h)
-        .flat_map(|y| (0..w).map(move |x| (x, y)))
-        .map(|(x, y)| {
-            let inside = x >= x0 && x < x0 + bw && y >= y0 && y < y0 + bh;
-            if inside {
-                Hint::Maybe
-            } else {
-                Hint::Background
-            }
-        })
-        .collect()
-}

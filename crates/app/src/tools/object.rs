@@ -5,7 +5,7 @@
 use egui::Context;
 use photogon_ai::{Map, Model};
 use photogon_core::segment::{Image, cut_out_box};
-use photogon_core::select::{self, Coverage, SelectOp};
+use photogon_core::select::{Coverage, SelectOp};
 use photogon_core::{Document, IRect};
 
 use super::quick::unit_coverage;
@@ -13,6 +13,9 @@ use super::selecting::{SelectDrag, commit_coverage_notes, operation};
 use super::{Phase, Pointer};
 use crate::app::PhotogonApp;
 use crate::models::{edge, find};
+use around::{bounds, inside, is_little};
+
+mod around;
 
 /// What the user drew.
 struct Marked {
@@ -66,21 +69,6 @@ fn drag(app: &mut PhotogonApp, p: Pointer) {
     }
 }
 
-/// The box around a line, cut to the canvas.
-fn bounds(line: &[(f32, f32)], canvas: IRect) -> IRect {
-    let low = line
-        .iter()
-        .fold((f32::MAX, f32::MAX), |a, p| (a.0.min(p.0), a.1.min(p.1)));
-    let high = line
-        .iter()
-        .fold((f32::MIN, f32::MIN), |a, p| (a.0.max(p.0), a.1.max(p.1)));
-    if line.is_empty() {
-        return IRect::EMPTY;
-    }
-    let (x, y) = (low.0.floor() as i32, low.1.floor() as i32);
-    IRect::from_corners(x, y, high.0.ceil() as i32, high.1.ceil() as i32).intersect(canvas)
-}
-
 fn release(app: &mut PhotogonApp, ctx: &Context, p: Pointer) {
     let line = std::mem::take(&mut app.tools.points);
     let Some(state) = app.tools.select.take() else {
@@ -130,35 +118,13 @@ fn release(app: &mut PhotogonApp, ctx: &Context, p: Pointer) {
     }
 }
 
-/// Leaves out what lies outside of the line. The line is loose, so a little
-/// around it still counts.
-fn inside(mask: &mut [f32], line: &[(f32, f32)], canvas: IRect) {
-    if line.len() < 3 {
-        return;
-    }
-    let count = line.len() as f32;
-    let sum = line.iter().fold((0.0, 0.0), |a, p| (a.0 + p.0, a.1 + p.1));
-    let middle = (sum.0 / count, sum.1 / count);
-    let wider = |p: &(f32, f32)| {
-        let far = |c: f32, m: f32| m + (c - m) * 1.08;
-        (far(p.0, middle.0), far(p.1, middle.1))
-    };
-    let line: Vec<_> = line.iter().map(wider).collect();
-    let cover = select::polygon(&line, canvas, true);
-    let mut kept = vec![0.0; mask.len()];
-    let (w, row) = (canvas.w.max(0) as usize, cover.rect.w.max(1) as usize);
-    for (y, from) in cover.data.chunks(row).enumerate() {
-        let start = (cover.rect.y as usize + y) * w + cover.rect.x as usize;
-        for (x, c) in from.iter().enumerate() {
-            kept[start + x] = mask[start + x] * f32::from(*c) / 255.0;
-        }
-    }
-    mask.copy_from_slice(&kept);
-}
+const BETTER: &str = "The Object Selection model finds things much better. You can download it \
+                      in Preferences > Image Processing.";
 
 /// Selects the object that was marked.
 fn cut_out(app: &mut PhotogonApp, ctx: &Context, op: SelectOp, m: Marked) {
     let kit = app.model(Model::Object);
+    let without = kit.is_none() && app.models.store().is_some() && app.settings.models.on;
     let o = app.tools.options.pick;
     commit_coverage_notes(app, ctx, "Object selection", op, move |doc: &Document| {
         let canvas = doc.canvas();
@@ -177,7 +143,15 @@ fn cut_out(app: &mut PhotogonApp, ctx: &Context, op: SelectOp, m: Marked) {
                         .map(|e| find::instead(&e.to_string())),
                 );
                 let [x, y, right, bottom] = m.area.map(|v| v.max(0.0) as usize);
-                cut_out_box(&image, (x, y, right - x, bottom - y))
+                let mask = cut_out_box(&image, (x, y, right - x, bottom - y));
+                if without
+                    && mask
+                        .as_ref()
+                        .is_some_and(|found| is_little(found, image.w, m.area))
+                {
+                    notes.push(BETTER.into());
+                }
+                mask
             }
         };
         let Some(mut mask) = mask else {
@@ -194,24 +168,4 @@ fn cut_out(app: &mut PhotogonApp, ctx: &Context, op: SelectOp, m: Marked) {
         }
         (unit_coverage(canvas, &mask), notes)
     });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_line_leaves_out_what_is_outside_of_it() {
-        let canvas = IRect::new(0, 0, 100, 60);
-        let mut mask = vec![1.0; 6000];
-        let line = [(20.0, 10.0), (60.0, 10.0), (60.0, 50.0), (20.0, 50.0)];
-        inside(&mut mask, &line, canvas);
-        let at = |x: usize, y: usize| mask[y * 100 + x];
-        assert_eq!(
-            (at(40, 30), at(60, 30), at(70, 30), at(5, 30)),
-            (1.0, 1.0, 0.0, 0.0)
-        );
-        assert_eq!(bounds(&line, canvas), IRect::new(20, 10, 40, 40));
-        assert!(bounds(&[], canvas).is_empty());
-    }
 }

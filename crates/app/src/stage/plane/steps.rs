@@ -28,22 +28,12 @@ impl Work {
 
     /// Remembers how everything is, before something changes it.
     pub fn note_step(&mut self) {
-        self.ahead.clear();
-        self.past.push(self.moment());
-        if self.past.len() > STEPS {
-            self.past.remove(0);
-        }
+        self.steps.note(self.moment());
     }
 
     pub(super) fn step(&mut self, back: bool) {
         let now = self.moment();
-        let (from, to) = if back {
-            (&mut self.past, &mut self.ahead)
-        } else {
-            (&mut self.ahead, &mut self.past)
-        };
-        if let Some(m) = from.pop() {
-            to.push(now);
+        if let Some(m) = self.steps.go(back, || now) {
             (self.planes, self.pixels) = (m.planes, m.pixels);
             (self.marquee.float, self.marquee.area) = (m.float, m.area);
             self.chosen = None;

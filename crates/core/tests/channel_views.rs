@@ -18,12 +18,19 @@ fn doc_with_selection() -> Document {
     doc
 }
 use photogon_core::TileCoord;
+use photogon_core::cms::ViewAids;
 use photogon_core::cms::{ViewSettings, ViewTransform, default_proof};
-use photogon_core::composite::{flatten, render_tiles, render_tiles_view};
+use photogon_core::composite::{RenderedTile, flatten, render_parts, render_tiles};
 use photogon_core::mode::{ColorMode, Plate, lab_of, plate_values, plates_for};
 
+/// The first tile as the window shows it.
+fn on_screen(doc: &Document) -> RenderedTile {
+    let first = TileCoord::of(0, 0);
+    render_parts(doc, &[(first, first.rect())], None, &ViewAids::default()).remove(0)
+}
+
 fn shown(doc: &Document) -> [u8; 4] {
-    render_tiles_view(doc, &[TileCoord::of(0, 0)], None)[0].pixels[20 * 100 + 20]
+    on_screen(doc).pixels[20 * 100 + 20]
 }
 
 #[test]
@@ -34,7 +41,7 @@ fn a_visible_alpha_channel_tints_masked_areas_on_screen_only() {
     doc.channel_mut(id).unwrap().visible = true;
     let inside = shown(&doc);
     assert_eq!(inside, [255; 4], "selected (white) areas stay clear");
-    let outside = render_tiles_view(&doc, &[TileCoord::of(0, 0)], None)[0].pixels[5];
+    let outside = on_screen(&doc).pixels[5];
     assert!(
         outside[0] == 255 && outside[1] < 200,
         "masked areas turn red: {outside:?}"

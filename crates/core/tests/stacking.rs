@@ -153,7 +153,7 @@ fn a_panorama_has_no_holes_and_with_even_tones_no_edges() {
             .iter()
             .map(|&i| {
                 let layer = doc.layer(i).unwrap();
-                layer.mask_coverage(doc.canvas()).unwrap()
+                layer.mask_on(None, doc.canvas()).unwrap()
             })
             .collect();
         let (mut sum, mut n) = (0.0f32, 0.0f32);

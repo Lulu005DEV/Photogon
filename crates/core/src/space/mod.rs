@@ -5,6 +5,30 @@
 //! meaning for the compositor, which is written once for all of them and
 //! compiled for each, so RGB pictures run the code they always ran.
 
+/// What spaces of three color values and a coverage have in common.
+macro_rules! three_colors {
+    () => {
+        type Px = Px;
+        const COLORS: &'static [usize] = &[0, 1, 2];
+
+        fn own(own: &Own, px: Vec<Px>) -> Vec<Px> {
+            own.colors(px)
+        }
+
+        fn read(pixels: &Pixels, rect: IRect) -> Vec<Px> {
+            pixels.read_rect(rect)
+        }
+
+        fn write(pixels: &mut Pixels, rect: IRect, data: &[Px]) {
+            pixels.write_rect(rect, data);
+        }
+
+        fn shown(own: &Own, px: Vec<Px>) -> Vec<Px> {
+            own.shown(px)
+        }
+    };
+}
+
 mod adjust;
 mod adjust_lab;
 mod adjust_light;
@@ -106,10 +130,15 @@ pub struct Lab;
 #[derive(Clone, Copy)]
 pub struct Cmyk;
 
-impl Space for Rgb {
-    type Px = Px;
-    const COLORS: &'static [usize] = &[0, 1, 2];
+/// An adjustment that looks around, done on the area as it looks.
+fn around(a: &Adjustment, own: &Own, rect: IRect, px: &[Px]) -> Option<Vec<Px>> {
+    a.looks_around().then(|| {
+        let done = a.whole(rect, &own.shown(px.to_vec()));
+        own.colors(done.unwrap_or_default())
+    })
+}
 
+impl Space for Rgb {
     #[inline]
     fn over(dst: Px, src: Px, mode: BlendMode, fill: f32) -> Px {
         over_filled(dst, src, mode, fill)
@@ -123,21 +152,7 @@ impl Space for Rgb {
         0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
     }
 
-    fn own(own: &Own, px: Vec<Px>) -> Vec<Px> {
-        own.colors(px)
-    }
-
-    fn read(pixels: &Pixels, rect: IRect) -> Vec<Px> {
-        pixels.read_rect(rect)
-    }
-
-    fn write(pixels: &mut Pixels, rect: IRect, data: &[Px]) {
-        pixels.write_rect(rect, data);
-    }
-
-    fn shown(own: &Own, px: Vec<Px>) -> Vec<Px> {
-        own.shown(px)
-    }
+    three_colors!();
 
     type Change = Mapper;
 
@@ -151,9 +166,6 @@ impl Space for Rgb {
 }
 
 impl Space for Lab {
-    type Px = Px;
-    const COLORS: &'static [usize] = &[0, 1, 2];
-
     fn over(dst: Px, src: Px, mode: BlendMode, fill: f32) -> Px {
         over_filled_by(dst, src, mode, fill, |m, b: [f32; 3], s| {
             lab::blend(m, b, s)
@@ -164,21 +176,7 @@ impl Space for Lab {
         p[0]
     }
 
-    fn own(own: &Own, px: Vec<Px>) -> Vec<Px> {
-        own.colors(px)
-    }
-
-    fn read(pixels: &Pixels, rect: IRect) -> Vec<Px> {
-        pixels.read_rect(rect)
-    }
-
-    fn write(pixels: &mut Pixels, rect: IRect, data: &[Px]) {
-        pixels.write_rect(rect, data);
-    }
-
-    fn shown(own: &Own, px: Vec<Px>) -> Vec<Px> {
-        own.shown(px)
-    }
+    three_colors!();
 
     type Change = Rule<Px>;
 
@@ -187,10 +185,7 @@ impl Space for Lab {
     }
 
     fn whole(a: &Adjustment, own: &Own, rect: IRect, px: &[Px]) -> Option<Vec<Px>> {
-        a.looks_around().then(|| {
-            let done = a.whole(rect, &own.shown(px.to_vec()));
-            own.colors(done.unwrap_or_default())
-        })
+        around(a, own, rect, px)
     }
 }
 

@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/core", "crates/ai", "crates/app", "crates/compare"]
 
 [workspace.package]
-version = "0.4.5"
+version = "0.4.6"
 edition = "2024"
 rust-version = "1.95"
 license = "GPL-3.0-only"
@@ -13,6 +13,8 @@ repository = "https://github.com/Lulu005DEV/Photogon"
 photogon-core = { path = "crates/core" }
 photogon-ai = { path = "crates/ai" }
 ag-psd = "0.3.0"
+# The same version egui-winit already uses to open a page.
+webbrowser = "1.2"
 # The same version and features egui-winit already uses, so nothing new is built.
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 cosmic-text = "0.19.0"

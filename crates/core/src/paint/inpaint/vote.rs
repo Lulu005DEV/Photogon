@@ -1,5 +1,7 @@
 //! What the pixels of the hole become, by the patches that cover them.
 
+use super::busy::Busy;
+use super::grid::P;
 use super::matcher::*;
 use rayon::prelude::*;
 
@@ -36,10 +38,10 @@ impl<'a> Matcher<'a> {
 
     /// New values for the hole: each pixel is the mean of what every patch
     /// covering it says it should be, by how much each is trusted.
-    pub fn vote(&self, field: &Field) -> Vec<(usize, [f32; 4])> {
+    pub fn vote(&self, field: &Field) -> Vec<(usize, P, Busy)> {
         let trust = self.trust(field);
         let (w, r) = (self.g.w, self.r);
-        let mut sum = vec![[0.0f32; 5]; w * self.g.h];
+        let mut sum = vec![[0.0f32; 7]; w * self.g.h];
         for (t, much) in self.targets.iter().zip(trust) {
             let s = field[t[1] as usize * w + t[0] as usize];
             if s == NONE {
@@ -51,17 +53,23 @@ impl<'a> Matcher<'a> {
                     if !self.g.hole[to] {
                         continue;
                     }
-                    let from = self.g.px[(s[1] as usize + dy - r) * w + s[0] as usize + dx - r];
+                    let at = (s[1] as usize + dy - r) * w + s[0] as usize + dx - r;
+                    let (from, busy) = (self.g.px[at], self.g.busy[at]);
                     for k in 0..4 {
                         sum[to][k] += from[k] * much;
                     }
                     sum[to][4] += much;
+                    sum[to][5] += busy[0] * much;
+                    sum[to][6] += busy[1] * much;
                 }
             }
         }
         (0..w * self.g.h)
             .filter(|&i| sum[i][4] > 0.0)
-            .map(|i| (i, [0, 1, 2, 3].map(|k| sum[i][k] / sum[i][4])))
+            .map(|i| {
+                let mean = |k: usize| sum[i][k] / sum[i][4];
+                (i, [0, 1, 2, 3].map(mean), [5, 6].map(mean))
+            })
             .collect()
     }
 }

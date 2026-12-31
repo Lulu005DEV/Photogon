@@ -24,6 +24,8 @@ serde_json.workspace = true
 sysinfo.workspace = true
 # Reads a picture copied in another program when Paste is chosen from a menu.
 arboard.workspace = true
+# Opens the download page.
+webbrowser.workspace = true
 
 # Reads one pixel anywhere on the desktop, for the Eyedropper. Windows only.
 [target.'cfg(windows)'.dependencies]

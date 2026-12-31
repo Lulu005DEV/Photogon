@@ -87,6 +87,11 @@ fn main() -> ExitCode {
             }
             app.open_paths(&cc.egui_ctx, args);
             if !smoke {
+                // For trying an update out; a released Photogon asks GitHub only.
+                if cfg!(debug_assertions) {
+                    app.updates.from = std::env::var("PHOTOGON_UPDATES_FROM").ok();
+                }
+                app.begin_updates(&cc.egui_ctx);
                 return Ok(Box::new(app));
             }
             app.new_untitled(NewDocument::default().create([app.foreground, app.background]));

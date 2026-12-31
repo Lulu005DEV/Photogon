@@ -114,21 +114,6 @@ impl ColorMode {
     }
 }
 
-/// Whether a picture of linear light can get an adjustment. Layers with others
-/// that it has already go on working.
-fn light_adjustment(a: &Adjustment) -> bool {
-    use Adjustment as A;
-    matches!(
-        a,
-        A::Levels(_)
-            | A::Exposure { .. }
-            | A::Vibrance { .. }
-            | A::HueSaturation { .. }
-            | A::ChannelMixer { .. }
-            | A::PhotoFilter { .. }
-    )
-}
-
 fn light_filter(kind: FxKind) -> bool {
     use FxKind as K;
     matches!(
@@ -149,17 +134,8 @@ fn light_filter(kind: FxKind) -> bool {
 }
 
 impl Document {
-    /// Whether the picture can get an adjustment, by its mode and depth.
-    pub fn offers_adjustment(&self, a: &Adjustment) -> bool {
-        self.info.mode.has_adjustment(a) && (!self.is_light() || light_adjustment(a))
-    }
-
     pub fn offers_filter(&self, kind: FxKind) -> bool {
         self.info.mode.has_filter(kind) && (!self.is_light() || light_filter(kind))
-    }
-
-    pub fn offers_blend(&self, mode: BlendMode) -> bool {
-        self.info.mode.has_blend(self.is_light(), mode)
     }
 }
 

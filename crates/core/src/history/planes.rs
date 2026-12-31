@@ -9,12 +9,24 @@ pub(super) struct PlaneDelta<P: Texel> {
     tiles: Vec<(TileCoord, [Option<Tile<P>>; 2])>,
 }
 
+/// Whether two versions of a tile hold the same, though each was written on
+/// its own.
+fn equal<P: Texel>(fill: P, [a, b]: &[Option<Tile<P>>; 2]) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => a[..] == b[..],
+        (Some(t), None) | (None, Some(t)) => t.iter().all(|p| *p == fill),
+        (None, None) => true,
+    }
+}
+
 impl<P: Texel> PlaneDelta<P> {
     pub fn between(before: &Plane<P>, after: &Plane<P>) -> Self {
+        let alike = before.fill() == after.fill();
         let tiles = before
             .changed_tiles(after)
             .into_iter()
             .map(|c| (c, [before.tile(c).cloned(), after.tile(c).cloned()]))
+            .filter(|(_, both)| !alike || !equal(before.fill(), both))
             .collect();
         Self {
             fill: [before.fill(), after.fill()],

@@ -86,6 +86,7 @@ mod rotate_view;
 mod sample_ring;
 mod screen_sample;
 pub use screen_sample::pick_from_desktop;
+pub(crate) use shape_grips::SIZES as BOX_HANDLES;
 pub use text_line::handles as text_line_handles;
 mod selecting;
 mod shades;

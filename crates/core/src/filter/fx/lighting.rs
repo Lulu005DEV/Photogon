@@ -6,6 +6,7 @@ use super::spec::{Group, Param, Reach, Spec};
 use super::util::{bounded, luma, map};
 use super::{Ctx, Values};
 use crate::filter::Image;
+use crate::filter::arrow::{dot, smooth, sub, unit};
 
 static LIGHTING: Spec = Spec::new(
     "Lighting Effects",
@@ -33,26 +34,6 @@ static LIGHTING: Spec = Spec::new(
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {
     (kind == FxKind::LightingEffects).then_some(&LIGHTING)
-}
-
-type V3 = [f32; 3];
-
-fn sub(a: V3, b: V3) -> V3 {
-    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-}
-
-fn dot(a: V3, b: V3) -> f32 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn unit(a: V3) -> V3 {
-    let n = dot(a, a).sqrt().max(1e-6);
-    a.map(|c| c / n)
-}
-
-fn smooth(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 fn lighting(image: &Image, ctx: &Ctx, v: &Values) -> Vec<[f32; 4]> {

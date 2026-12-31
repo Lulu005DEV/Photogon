@@ -2,9 +2,11 @@
 
 #![allow(clippy::unwrap_used)]
 
-use photogon_core::Document;
 use photogon_core::composite::flatten;
-use photogon_core::segment::{SkyPreset, SkySettings, render_preset, replace_sky};
+use photogon_core::segment::{
+    Image, SkyPreset, SkySettings, find_sky, refine_sky, render_preset, replace_found_sky,
+};
+use photogon_core::{Document, LayerId};
 
 const W: u32 = 80;
 const H: u32 = 60;
@@ -44,8 +46,16 @@ fn rgb(doc: &Document, x: usize, y: usize) -> [u8; 3] {
     [p[0], p[1], p[2]]
 }
 
-fn sunset() -> photogon_core::segment::Image {
+fn sunset() -> Image {
     render_preset(SkyPreset::Sunset, 160, 90)
+}
+
+/// What the dialog does: finds the sky and puts `sky` over it.
+fn replace_sky(doc: &mut Document, sky: &Image, s: &SkySettings) -> Option<LayerId> {
+    let picture = Image::from_doc(doc, doc.canvas());
+    let mut found = find_sky(&picture)?;
+    refine_sky(&mut found, &picture);
+    replace_found_sky(doc, sky, s, &found)
 }
 
 #[test]

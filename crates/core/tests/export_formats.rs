@@ -16,6 +16,23 @@ fn tga_is_exact_and_keeps_transparency() {
 }
 
 #[test]
+fn runs_in_a_tga_end_with_their_line() {
+    let doc = sample();
+    let (bytes, _) = written(&doc, ExportFormat::Tga, Options::default());
+    let mut at = 18;
+    for _ in 0..doc.height {
+        let mut across = 0;
+        while across < doc.width {
+            let (kind, count) = (bytes[at], u32::from(bytes[at] & 127) + 1);
+            at += 1 + 4 * if kind < 128 { count as usize } else { 1 };
+            across += count;
+        }
+        assert_eq!(across, doc.width);
+    }
+    assert_eq!(&bytes[at + 8..], b"TRUEVISION-XFILE.\0");
+}
+
+#[test]
 fn bmp_keeps_its_colours_and_the_resolution() {
     let out = flatten(&round_trip(ExportFormat::Bmp));
     assert_eq!(out[50 * 120 + 50], [200, 40, 40, 255]);

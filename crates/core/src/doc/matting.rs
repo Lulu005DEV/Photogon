@@ -5,6 +5,7 @@
 use super::{Document, LayerId, LayerKind};
 use crate::color::Rgba8;
 use crate::depth::Px;
+use crate::geom::beside;
 use crate::paint::can_paint;
 
 /// The widest fringe Defringe looks at, in pixels.
@@ -97,15 +98,6 @@ impl Document {
     }
 }
 
-fn neighbours(i: usize, w: usize, h: usize) -> impl Iterator<Item = usize> {
-    let (x, y) = (i % w, i / w);
-    let left = (x > 0).then(|| i - 1);
-    let right = (x + 1 < w).then_some(i + 1);
-    let up = (y > 0).then(|| i - w);
-    let down = (y + 1 < h).then_some(i + w);
-    [left, right, up, down].into_iter().flatten()
-}
-
 /// How many steps each pixel is from the edge, up to `width` + 1. Pixels that
 /// are not fully opaque are at 0. The sides of the area count as transparent.
 fn depths(pixels: &[Px], w: usize, h: usize, width: u32) -> Vec<u32> {
@@ -126,7 +118,7 @@ fn depths(pixels: &[Px], w: usize, h: usize, width: u32) -> Vec<u32> {
         .filter(|&i| deep[i] > 1 && rim(i))
         .collect();
     for step in 1..=width {
-        next.extend(front.iter().flat_map(|&i| neighbours(i, w, h)));
+        next.extend(front.iter().flat_map(|&i| beside(i, w, h)));
         next.retain(|&i| deep[i] > step);
         next.sort_unstable();
         next.dedup();
@@ -149,12 +141,12 @@ fn spread(pixels: &mut [Px], deep: &[u32], w: usize, h: usize, width: u32) {
     for _ in 0..width + 64 {
         let mut next: Vec<(usize, [f32; 3])> = Vec::new();
         for &i in &front {
-            for n in neighbours(i, w, h) {
+            for n in beside(i, w, h) {
                 if done[n] || pixels[n][3] <= 0.0 {
                     continue;
                 }
                 done[n] = true;
-                let near: Vec<Px> = neighbours(n, w, h)
+                let near: Vec<Px> = beside(n, w, h)
                     .filter(|k| front.binary_search(k).is_ok())
                     .map(|k| pixels[k])
                     .collect();

@@ -3,20 +3,7 @@
 use rayon::prelude::*;
 
 use super::Image;
-
-/// A repeatable pseudo-random value in 0..1 for a position and stream, so
-/// previews and the final result agree.
-fn random(x: i32, y: i32, stream: u32) -> f32 {
-    let mut h = (x as u32).wrapping_mul(0x9E37_79B1)
-        ^ (y as u32).wrapping_mul(0x85EB_CA77)
-        ^ stream.wrapping_mul(0xC2B2_AE3D);
-    h ^= h >> 15;
-    h = h.wrapping_mul(0x2C1B_3C6D);
-    h ^= h >> 12;
-    h = h.wrapping_mul(0x297A_2D39);
-    h ^= h >> 15;
-    (h >> 8) as f32 / 16_777_216.0
-}
+use super::fx::util::random;
 
 /// `amount` is a fraction of full scale: even noise goes that far up and down,
 /// and Gaussian noise has it for its standard deviation, as in Photoshop.

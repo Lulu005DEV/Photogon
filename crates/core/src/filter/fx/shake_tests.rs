@@ -1,7 +1,8 @@
 //! Shake Reduction on a made-up picture.
 
 use super::MAX_PARAMS;
-use super::shake::{along, find, trace, unshake};
+use super::shake::{along, trace, unshake};
+use super::shake_find::find;
 use crate::filter::Image;
 use crate::geom::IRect;
 
@@ -67,4 +68,25 @@ fn the_shake_is_found_and_taken_out() {
 fn a_sharp_picture_is_left_alone() {
     let (sharp, _) = shaken(10.0, 0.0);
     assert!(find(&sharp).is_none(), "{:?}", find(&sharp));
+}
+
+#[test]
+fn a_picture_that_was_enlarged_is_no_shaken_one() {
+    let (sharp, _) = shaken(10.0, 0.0);
+    // Five times as large, with straight lines between its pixels.
+    let n = 420usize;
+    let at = |x: usize, y: usize| sharp.data[y * n + x][0];
+    let read = |i: usize| {
+        let (x, y) = ((i % n) as f32 / 5.0, (i / n) as f32 / 5.0);
+        let (u, v) = (x as usize, y as usize);
+        let (fx, fy) = (x.fract(), y.fract());
+        let row = |v: usize| at(u, v) + (at(u + 1, v) - at(u, v)) * fx;
+        let l = row(v) + (row(v + 1) - row(v)) * fy;
+        [l, l, l, 1.0]
+    };
+    let large = Image {
+        data: (0..n * n).map(read).collect(),
+        ..sharp
+    };
+    assert!(find(&large).is_none(), "{:?}", find(&large));
 }

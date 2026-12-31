@@ -13,6 +13,7 @@ use photogon_core::doc::SmartWork;
 use photogon_core::filter::liquify::{Hold, Mesh, Preview, Tool};
 use photogon_core::{Document, LayerId, LayerKind};
 
+use super::steps::Steps;
 use super::{Easel, Next, Stage, foot};
 use crate::app::PhotogonApp;
 use crate::canvas::on_screen::Colors;
@@ -41,8 +42,7 @@ pub struct Work {
     doc: Document,
     colors: Colors,
     pub mesh: Mesh,
-    past: Vec<Mesh>,
-    ahead: Vec<Mesh>,
+    steps: Steps<Mesh>,
     pub kit: Kit,
     /// Canvas pixels, and percents.
     pub size: f32,
@@ -132,8 +132,7 @@ fn prepare(
         doc,
         colors,
         mesh,
-        past: Vec::new(),
-        ahead: Vec::new(),
+        steps: Steps::new(steps::STEPS),
         kit: Kit::Tool(Tool::ForwardWarp),
         size: (canvas.w.max(canvas.h) as f32 / 8.0).max(20.0).round(),
         density: 50.0,
@@ -165,7 +164,7 @@ pub(super) fn show(app: &mut PhotogonApp, ui: &mut Ui, w: &mut Work) -> Next {
     for (key, held) in std::mem::take(&mut asked.keys) {
         w.key(key, held);
     }
-    let steps = (!w.past.is_empty(), !w.ahead.is_empty());
+    let steps = w.steps.both();
     let hint = "Alt changes over: Pucker to Bloat, Twirl and Push Left to the other way, \
                 Freeze to Thaw. [ and ] change the size.";
     foot::show(ui, &mut w.easel, "Liquify", hint, steps, &mut asked);

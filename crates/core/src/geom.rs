@@ -2,6 +2,20 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The pixels beside pixel `i` of a picture `w` wide and `h` high: left, right,
+/// above and below, as far as there are any.
+#[inline]
+pub(crate) fn beside(i: usize, w: usize, h: usize) -> impl Iterator<Item = usize> {
+    let (x, y) = (i % w, i / w);
+    let near = [
+        (x > 0).then(|| i - 1),
+        (x + 1 < w).then(|| i + 1),
+        (y > 0).then(|| i - w),
+        (y + 1 < h).then(|| i + w),
+    ];
+    near.into_iter().flatten()
+}
+
 /// A half-open pixel rectangle. Empty when `w` or `h` is zero or less.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct IRect {

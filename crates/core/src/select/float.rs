@@ -97,19 +97,6 @@ impl Floating {
     }
 }
 
-/// `base` with the selected pixels of layer `id` moved by (`dx`, `dy`) and the
-/// selection moved with them. `copy` leaves the originals in place (Alt-drag).
-/// Returns `None` if there is no selection or the layer cannot be painted on.
-pub fn move_selected(
-    base: &Document,
-    id: LayerId,
-    dx: i32,
-    dy: i32,
-    copy: bool,
-) -> Option<Document> {
-    Floating::lift(base, id, copy)?.placed(base, (dx, dy))
-}
-
 #[cfg(test)]
 mod tests {
     use super::Floating;

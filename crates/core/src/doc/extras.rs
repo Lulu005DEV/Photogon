@@ -48,13 +48,7 @@ pub struct Extras {
     pub kept: Option<super::kept::Kept>,
 }
 
-impl Extras {
-    /// Pattern ids start at 1, so 0 means "none yet".
-    pub fn new_pattern_id(&mut self) -> u32 {
-        self.next_pattern += 1;
-        self.next_pattern
-    }
-}
+impl Extras {}
 
 impl super::Document {
     /// The id of `tile` in this document, storing it first if the document

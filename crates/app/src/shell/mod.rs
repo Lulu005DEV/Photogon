@@ -150,6 +150,7 @@ impl PhotogonApp {
         }
         panels::dock::finish_drag(self, &ctx);
         tools::brush_picker::show(self, &ctx);
+        self.update_toast(&ctx);
         dialogs::show(self, &ctx);
         crate::color_picker::show(self, &ctx);
         windows::show_all(self, &ctx);

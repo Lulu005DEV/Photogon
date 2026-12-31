@@ -140,6 +140,7 @@ pub fn refill(
         w,
         h,
         px: known.iter().map(|&p| premultiplied(p)).collect(),
+        busy: Vec::new(),
         hole: is_hole,
         barred: barred.unwrap_or_default(),
     };
@@ -196,6 +197,7 @@ fn think_up(
         w: win.w as usize,
         h: win.h as usize,
         px: known.iter().map(|&p| premultiplied(p)).collect(),
+        busy: Vec::new(),
         hole: covered.iter().map(|&c| c > 0).collect(),
         barred: Vec::new(),
     };

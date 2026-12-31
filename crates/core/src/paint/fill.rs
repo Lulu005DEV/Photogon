@@ -34,23 +34,6 @@ pub fn bucket(
     pour_with(doc, layer, seed, &Pour::Colour(color), how, settings)
 }
 
-/// Paint bucket with a colour or a pattern, mixed the way `blend` says.
-pub fn pour(
-    doc: &mut Document,
-    layer: LayerId,
-    seed: (i32, i32),
-    what: &Pour,
-    (opacity, blend): (f32, BlendMode),
-    settings: FloodSettings,
-) -> bool {
-    let how = PourHow {
-        opacity,
-        blend,
-        anti_alias: false,
-    };
-    pour_with(doc, layer, seed, what, how, settings)
-}
-
 /// How poured paint goes on.
 #[derive(Clone, Copy, Debug)]
 pub struct PourHow {

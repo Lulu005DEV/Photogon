@@ -37,6 +37,7 @@ fn slow(g: &Grid, radius: usize) -> Vec<P> {
         w: g.w,
         h: g.h,
         px: g.px.clone(),
+        busy: Vec::new(),
         hole: g.hole.clone(),
         barred: Vec::new(),
     };

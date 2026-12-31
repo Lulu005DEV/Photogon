@@ -7,27 +7,11 @@ use super::{drawn_shape, paint, render_shape_in};
 use crate::blend::BlendMode;
 use crate::color::{Rgba8, to_f32};
 use crate::depth::Px;
-use crate::doc::{
-    Document, IDENTITY, Layer, LayerId, LayerKind, PenPath, ShapeSpec, StrokeStyle, both,
-};
+use crate::doc::{Document, Layer, LayerId, LayerKind, PenPath, ShapeSpec, StrokeStyle, both};
 use crate::geom::IRect;
 use crate::paint::{blend_with, can_paint, selection_weights};
 use crate::select::{self, SelectOp, fill_path};
 use crate::tile::Plane;
-
-/// A shape description tracing the path in canvas coordinates.
-fn spec(path: &PenPath, fill: Option<Rgba8>, stroke: Option<StrokeStyle>) -> ShapeSpec {
-    ShapeSpec {
-        kind: kind_of(path),
-        width: 0.0,
-        height: 0.0,
-        fill,
-        stroke,
-        transform: IDENTITY,
-        paint: None,
-        stroke_paint: None,
-    }
-}
 
 pub fn to_selection(doc: &mut Document, path: &PenPath, op: SelectOp, feather: f32) -> bool {
     to_selection_with(doc, path, op, feather, true)
@@ -151,15 +135,8 @@ pub fn stroke(
     composite_onto(doc, id, &ink, opacity)
 }
 
-/// Adds an editable shape layer with the path's outline.
-pub fn to_shape_layer(doc: &mut Document, path: &PenPath, fill: Rgba8) -> Option<LayerId> {
-    if path.is_empty() {
-        return None;
-    }
-    to_shape_layer_as(doc, path, spec(path, Some(fill), None))
-}
-
-/// The same with the fill and stroke of `look`.
+/// Adds an editable shape layer with the path's outline and the fill and
+/// stroke of `look`.
 pub fn to_shape_layer_as(doc: &mut Document, path: &PenPath, look: ShapeSpec) -> Option<LayerId> {
     if path.is_empty() {
         return None;

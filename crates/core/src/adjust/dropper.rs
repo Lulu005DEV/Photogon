@@ -1,7 +1,7 @@
 //! The eyedroppers of Levels and Curves, the Auto buttons, and the presets.
 //! Values are 0 to 255 per channel, as read from the picture.
 
-use super::{Adjustment, CurvePoints, Histogram, LevelsChannel, auto_tone};
+use super::{CurvePoints, LevelsChannel};
 
 /// Which tone an eyedropper sets.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,20 +71,6 @@ pub fn curve_from_levels(c: &LevelsChannel) -> CurvePoints {
     }
     points.push((c.white, c.out_white));
     points
-}
-
-/// Auto for the Levels dialog: each channel stretched to its own ends.
-pub fn auto_levels(h: &Histogram) -> [LevelsChannel; 5] {
-    match auto_tone(h) {
-        Adjustment::Levels(all) => all,
-        _ => [LevelsChannel::default(); 5],
-    }
-}
-
-/// Auto for the Curves dialog: the same stretch, as curves.
-pub fn auto_curves(h: &Histogram) -> [CurvePoints; 5] {
-    let all = auto_levels(h);
-    std::array::from_fn(|i| curve_from_levels(&all[i]))
 }
 
 #[cfg(test)]

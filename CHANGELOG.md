@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.4.6 (31 December 2026)
+
+**Photogon tells you about new versions and updates itself.** Once a day, when it starts, it asks GitHub for the number of the newest version.
+If there is one, a small message in the corner offers it: **Update** downloads it, checks that the file is whole and the right one, and **Restart Now**
+puts it in place, after asking about unsaved work. **Later** and **Skip This Version** are there, too. Nothing about you or your pictures is sent. Switch it off in
+Preferences > General; Help > Check for Updates always works. This goes for the Windows setup, the Mac app in Applications and the Linux AppImage. The
+`.deb` and `.rpm` are looked after by your system, so there the message opens the download page.
+*UNTESTED on a real Mac and a real Windows PC.*
+
+A long hunt for bugs came before this version. What it found is fixed:
+
+### Selecting
+
+- **Object Selection** understands large boxes. A box round most of the picture used to select the background, and one round a cup only took part of it. Now what stands in front
+  is what is meant, up to four things at once. With the Select Subject model downloaded, boxes round nearly everything use it.
+- **Quick Selection** always keeps what you brushed over, however many colors it has, and stops much better at the edge of the thing. In a trial on 22 photos one
+  stroke matched the thing to 60% instead of 41%, and four strokes to 81% instead of 65%.
+- **Select Sky** finds skies of any color, sunsets too, and no longer takes snow, sand or people along. Without the download it now does about as well as with it, and with the
+  download its edges are sharp. **Sky Replacement** offers the download as Select Sky does.
+- **Focus Area** takes even parts of a sharp thing along and ends at its edge.
+- **The Magnetic Lasso** goes straight where there is no edge to follow, instead of in square corners.
+- Without its download, Object Selection says where to get it when the result looks poor.
+
+### Retouching
+
+- **Spot Healing, Remove and Content-Aware Fill** keep the grain of grass, fur and cloth instead of leaving a smear, and no pale or dark shine where the brush touched something. Large spots use the
+  Remove model if it is there.
+- **Content-Aware Move** leaves the moved thing its own colors.
+
+### Filters and styles
+
+- **Blurs and distortions no longer stop at the layer's own pixels:** Field, Iris, Tilt-Shift, Path, Spin and Radial Blur, Fragment, Twirl, ZigZag, Pinch, Spherize, Shear, Wave, Ripple, Displace,
+  Polar Coordinates, Lens Correction, Adaptive Wide Angle, Crystallize, Pointillize, Wind, Diffuse, Extrude and Tiles go on over the clear pixels around them.
+- **HDR Toning** no longer turns layers with clear parts nearly black.
+- **Glass, Spatter, Sprayed Strokes and Ocean Ripple** leave no black specks at see-through edges.
+- **Color Halftone** is as light as the picture; its dots were half as large again as they should be.
+- **Shake Reduction** looks at nine places instead of one and leaves sharp photos alone. In a trial on 8 photos it made all 24 shaken ones better.
+- **Cutout** has no thin rings round its shapes.
+- **Sharpen, Sharpen Edges and Sharpen More** treat both sides of a see-through gap alike.
+- **Outer Bevel** with Chisel has no light dots where two shapes nearly touch.
+
+### Files and layers
+
+- A Smart Object with **Levels** as a smart filter can be saved as PSD.
+- **TGA** files are packed line by line, as other programs expect.
+- **Stamp Selected Layers** and **Stamp Visible** go right above the layer you chose, not on top of everything.
+- **Delete Layer** is greyed out when there is only one layer.
+- **The Magic Eraser** works in Quick Mask mode.
+- Commands that change nothing leave no undo step. **Detach Text from Path** and the two text conversions are greyed out where they do nothing.
+
+Pictures that already have one of these filters as a smart filter are drawn with the corrected version.
+
+### Speed
+
+- **Large pictures are quicker.** On a picture of 24 megapixels, turning the canvas takes a quarter of a second instead of more than three,
+  Flatten and Merge Visible 0.7 instead of 2 to 2.5, and Lasso, Select All, Stamp Visible, Copy Merged and Convert to Smart Object take half as long or less.
+- Code that nothing used any more is gone, and what was there twice is there once. Nothing looks different for it.
+
 ## 0.4.5 (30 December 2026)
 
 - **Object Selection keeps thin edges.** A stripe, a rim or an outline that is only a few pixels wide at the edge of an object, such as the outermost

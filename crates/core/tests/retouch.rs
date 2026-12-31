@@ -4,7 +4,7 @@
 
 use photogon_core::color::WHITE;
 use photogon_core::composite::{flatten, render_display as render};
-use photogon_core::doc::{Anchor, PenPath, StrokeStyle, SubPath};
+use photogon_core::doc::{Anchor, PenPath, ShapeSpec, StrokeStyle, SubPath};
 use photogon_core::history::History;
 use photogon_core::paint::{BrushSettings, CloneSource, Stroke, StrokeMode, heal};
 use photogon_core::select::SelectOp;
@@ -86,7 +86,11 @@ fn paths_select_fill_stroke_and_become_shapes() {
     let line = StrokeStyle::solid([0, 0, 255, 255], 6.0);
     assert!(pen::stroke(&mut doc, id, &path, line, 1.0));
     assert_eq!(at(&doc, 100, 20), [0, 0, 255, 255]);
-    let shape = pen::to_shape_layer(&mut doc, &path, [0, 255, 0, 255]).unwrap();
+    let green = ShapeSpec {
+        fill: Some([0, 255, 0, 255]),
+        ..ShapeSpec::default()
+    };
+    let shape = pen::to_shape_layer_as(&mut doc, &path, green).unwrap();
     assert!(matches!(
         doc.layer(shape).unwrap().props.kind,
         LayerKind::Shape(_)

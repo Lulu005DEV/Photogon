@@ -10,6 +10,7 @@ use photogon_core::text::Area;
 
 use super::{editing, hit::to_canvas, update_text};
 use crate::app::PhotogonApp;
+use crate::tools::BOX_HANDLES;
 
 /// Screen points around a handle that take hold of it.
 const REACH: f32 = 7.0;
@@ -20,17 +21,6 @@ const LEAST: f32 = 8.0;
 
 /// A handle: -1, 0 or 1 across and down.
 type Grip = (i8, i8);
-
-const GRIPS: [Grip; 8] = [
-    (-1, -1),
-    (0, -1),
-    (1, -1),
-    (1, 0),
-    (1, 1),
-    (0, 1),
-    (-1, 1),
-    (-1, 0),
-];
 
 #[derive(Clone, Copy)]
 pub(super) enum Hold {
@@ -63,7 +53,7 @@ pub(super) fn grips(app: &PhotogonApp) -> Option<Vec<(Grip, Pos2)>> {
         let p = map * spot(&area, g);
         (g, pos2(p.x as f32, p.y as f32))
     };
-    (width > 0.0).then(|| GRIPS.map(at).to_vec())
+    (width > 0.0).then(|| BOX_HANDLES.map(at).to_vec())
 }
 
 /// What a press at canvas point `p` takes hold of.

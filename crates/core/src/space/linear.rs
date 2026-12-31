@@ -2,7 +2,7 @@
 //! end of them. Layers mix as light does, and nothing here clips highlights.
 
 use super::adjust::Rule;
-use super::{Own, Space, adjust_light};
+use super::{Own, Space, adjust_light, around};
 use crate::adjust::Adjustment;
 use crate::blend::{self, BlendMode, over_filled_by};
 use crate::color::luma;
@@ -65,9 +65,6 @@ pub fn mix(mode: BlendMode, b: [f32; 3], s: [f32; 3]) -> [f32; 3] {
 }
 
 impl Space for Linear {
-    type Px = Px;
-    const COLORS: &'static [usize] = &[0, 1, 2];
-
     fn over(dst: Px, src: Px, mode: BlendMode, fill: f32) -> Px {
         over_filled_by(dst, src, mode, fill, mix)
     }
@@ -78,21 +75,7 @@ impl Space for Linear {
         luma(r, g, b)
     }
 
-    fn own(own: &Own, px: Vec<Px>) -> Vec<Px> {
-        own.colors(px)
-    }
-
-    fn read(pixels: &Pixels, rect: IRect) -> Vec<Px> {
-        pixels.read_rect(rect)
-    }
-
-    fn write(pixels: &mut Pixels, rect: IRect, data: &[Px]) {
-        pixels.write_rect(rect, data);
-    }
-
-    fn shown(own: &Own, px: Vec<Px>) -> Vec<Px> {
-        own.shown(px)
-    }
+    three_colors!();
 
     type Change = Rule<Px>;
 
@@ -101,10 +84,7 @@ impl Space for Linear {
     }
 
     fn whole(a: &Adjustment, own: &Own, rect: IRect, px: &[Px]) -> Option<Vec<Px>> {
-        a.looks_around().then(|| {
-            let done = a.whole(rect, &own.shown(px.to_vec()));
-            own.colors(done.unwrap_or_default())
-        })
+        around(a, own, rect, px)
     }
 }
 

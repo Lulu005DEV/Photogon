@@ -18,6 +18,7 @@ static EXTRUDE: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .basic()
 .tip("Blocks only, leaning one way (no pyramids, no perspective toward the middle). Bright blocks rise higher; sides are shaded. Depth is capped at 12 blocks.");
 
@@ -36,6 +37,7 @@ static TILES: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .tip("Photoshop fills with the foreground or background color; here pick white or black instead.");
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {

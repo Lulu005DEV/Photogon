@@ -62,6 +62,7 @@ impl Session {
     }
 }
 
+/// The eight handles round a box, from -1 to 1 on each axis from the middle.
 pub const HANDLES: [(f32, f32); 8] = [
     (-1.0, -1.0),
     (0.0, -1.0),

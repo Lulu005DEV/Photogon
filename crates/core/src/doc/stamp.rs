@@ -98,8 +98,8 @@ impl Document {
         self.merge_layers(&roots)
     }
 
-    /// Adds a layer on top holding the combined look of the shown layers among
-    /// `ids`, without touching them.
+    /// Adds a layer holding the combined look of the shown layers among `ids`,
+    /// right above the top-most of them, without touching them.
     pub fn stamp_layers(&mut self, ids: &[LayerId]) -> Option<LayerId> {
         let ids = self.shown(ids);
         let area = self.joint_extent(&ids).intersect(self.canvas());
@@ -108,12 +108,21 @@ impl Document {
         }
         let name = self.unique_name("Layer");
         let stamped = self.rasterised(&ids, area, name);
-        Some(self.insert_top(stamped))
+        self.active = ids.last().copied();
+        Some(self.insert_above_active(stamped))
     }
 
+    /// The picture as it looks in a new layer above the active one.
     pub fn stamp_visible(&mut self) -> Option<LayerId> {
-        let roots = self.root.clone();
-        self.stamp_layers(&roots)
+        let (roots, active) = (self.shown(&self.root.clone()), self.active);
+        let area = self.joint_extent(&roots).intersect(self.canvas());
+        if roots.is_empty() || area.is_empty() {
+            return None;
+        }
+        let name = self.unique_name("Layer");
+        let stamped = self.rasterised(&roots, area, name);
+        self.active = active;
+        Some(self.insert_above_active(stamped))
     }
 
     /// New Layer via Copy (or Cut): the selected pixels of `id` go to a new

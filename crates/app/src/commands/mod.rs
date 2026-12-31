@@ -7,6 +7,8 @@ mod table_more;
 #[macro_use]
 mod families_more;
 #[macro_use]
+mod families_layers;
+#[macro_use]
 mod families;
 pub mod adjusting;
 mod arrange;

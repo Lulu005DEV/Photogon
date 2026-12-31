@@ -6,7 +6,7 @@ use photogon_core::Document;
 use photogon_core::blend::BlendMode;
 use photogon_core::color::WHITE;
 use photogon_core::fill::Pattern;
-use photogon_core::paint::fill::{FloodSettings, Pour, pour};
+use photogon_core::paint::fill::{FloodSettings, Pour, PourHow, pour_with};
 use photogon_core::paint::{BrushSettings, CloneSource, Stroke, StrokeMode};
 
 fn px(d: &Document, x: i32, y: i32) -> [u8; 4] {
@@ -21,8 +21,12 @@ fn bw() -> Pattern {
     tile("bw", 2, 1, vec![[0, 0, 0, 255], [255, 255, 255, 255]])
 }
 
-fn whole(opacity: f32, blend: BlendMode) -> (f32, BlendMode) {
-    (opacity, blend)
+fn whole(opacity: f32, blend: BlendMode) -> PourHow {
+    PourHow {
+        opacity,
+        blend,
+        anti_alias: false,
+    }
 }
 
 #[test]
@@ -34,7 +38,7 @@ fn the_bucket_pours_a_pattern_that_repeats_and_scales() {
         ..FloodSettings::default()
     };
     let what = Pour::Pattern(bw(), 100.0, (0, 0));
-    assert!(pour(
+    assert!(pour_with(
         &mut doc,
         id,
         (5, 2),
@@ -45,7 +49,7 @@ fn the_bucket_pours_a_pattern_that_repeats_and_scales() {
     let row: Vec<u8> = (0..6).map(|x| px(&doc, x, 1)[0]).collect();
     assert_eq!(row, [0, 255, 0, 255, 0, 255]);
     let big = Pour::Pattern(bw(), 200.0, (0, 0));
-    assert!(pour(
+    assert!(pour_with(
         &mut doc,
         id,
         (5, 2),
@@ -57,7 +61,7 @@ fn the_bucket_pours_a_pattern_that_repeats_and_scales() {
     // Every other pixel lies between two of the pattern's.
     assert_eq!(row, [0, 128, 255, 128, 0, 128, 255, 128]);
     let moved = Pour::Pattern(bw(), 100.0, (1, 0));
-    assert!(pour(
+    assert!(pour_with(
         &mut doc,
         id,
         (5, 2),
@@ -78,7 +82,7 @@ fn a_pattern_fill_honours_opacity_and_blend_mode() {
     let mut doc = Document::new(8, 8, Some([200, 100, 50, 255]));
     let id = doc.active.unwrap();
     let what = Pour::Pattern(grey.clone(), 100.0, (0, 0));
-    assert!(pour(
+    assert!(pour_with(
         &mut doc,
         id,
         (1, 1),
@@ -94,7 +98,7 @@ fn a_pattern_fill_honours_opacity_and_blend_mode() {
 
     let mut doc = Document::new(8, 8, Some([200, 100, 50, 255]));
     let id = doc.active.unwrap();
-    assert!(pour(
+    assert!(pour_with(
         &mut doc,
         id,
         (1, 1),

@@ -5,7 +5,7 @@
 use super::{can_paint, selection_weights};
 use crate::depth::Px;
 use crate::doc::{Document, LayerId};
-use crate::geom::IRect;
+use crate::geom::{IRect, beside};
 
 /// How red a pixel is: 0 for grey or any colour that is not red-led, up to 1
 /// for a pure, bright red.
@@ -42,14 +42,7 @@ fn find(pixels: &[Px], w: usize, h: usize) -> Vec<bool> {
             continue;
         }
         found[i] = true;
-        let (x, y) = (i % w, i / w);
-        let next = [
-            (x > 0).then(|| i - 1),
-            (x + 1 < w).then(|| i + 1),
-            (y > 0).then(|| i - w),
-            (y + 1 < h).then(|| i + w),
-        ];
-        todo.extend(next.into_iter().flatten().filter(|&j| !found[j]));
+        todo.extend(beside(i, w, h).filter(|&j| !found[j]));
     }
     found
 }

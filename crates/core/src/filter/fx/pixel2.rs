@@ -30,6 +30,7 @@ static FRAGMENT: Spec = Spec::new(
     &[Param::float("Distance (px)", 1.0, 50.0, 4.0)],
 )
 .reach(Reach::Setting(0, 1.5))
+.spreads()
 .instant();
 
 static MEZZOTINT: Spec = Spec::new(

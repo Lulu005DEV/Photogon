@@ -101,7 +101,13 @@ pub(super) fn take_away(app: &mut PhotogonApp, ctx: &Context) {
     };
     marked.working = true;
     let (id, coverage) = (marked.layer, marked.cover.clone());
-    let by_model = removing && app.tools.options.touch.remove_by_model;
+    // What is around a small spot is all it takes, and that is much quicker.
+    let bounds = coverage.content_bounds();
+    let large = bounds.w.max(bounds.h) >= LARGE;
+    let by_model = match removing {
+        true => app.tools.options.touch.remove_by_model,
+        false => large && kind == SpotType::ContentAware,
+    };
     let kit = by_model.then(|| app.model(Model::Fill)).flatten();
     app.edit_job_notes(ctx, label, move |doc| {
         let view = all.then(|| doc.clone());
@@ -117,9 +123,15 @@ pub(super) fn take_away(app: &mut PhotogonApp, ctx: &Context) {
             opacity: 1.0,
             seen: view.as_ref(),
         };
-        spot_heal(doc, id, &coverage, kind, onto).then(Vec::new)
+        match kit {
+            Some(_) => take_out(doc, id, &coverage, (kit, Inpaint::spot(bounds)), onto),
+            None => spot_heal(doc, id, &coverage, kind, onto).then(Vec::new),
+        }
     });
 }
+
+/// From this many pixels across the Spot Healing Brush asks the model.
+const LARGE: i32 = 48;
 
 /// Takes out what is covered, by the model if there is one. Gives back what
 /// there is to tell, or `None` if nothing changed.
@@ -130,10 +142,20 @@ pub(crate) fn remove(
     kit: Option<Arc<Kit>>,
     onto: Onto,
 ) -> Option<Vec<String>> {
+    take_out(doc, id, coverage, (kit, Inpaint::REMOVE), onto)
+}
+
+fn take_out(
+    doc: &mut Document,
+    id: LayerId,
+    coverage: &Plane<u8>,
+    (kit, how): (Option<Arc<Kit>>, Inpaint),
+    onto: Onto,
+) -> Option<Vec<String>> {
     let model = kit.map(ByModel::new);
     let how = Inpaint {
         by: model.as_ref().map(|m| m as &dyn Filler),
-        ..Inpaint::REMOVE
+        ..how
     };
     let done = inpaint_onto(doc, id, coverage, &how, onto);
     let note = model.and_then(|m| m.problem());

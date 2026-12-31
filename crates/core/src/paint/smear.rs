@@ -3,6 +3,7 @@
 //! depends on what the one before it left.
 
 use super::mixer::{mix, premultiplied, straight};
+use super::onto::put_part;
 use super::{BrushSettings, can_paint, selection_weights};
 use crate::blend::BlendMode;
 use crate::color::Rgba8;
@@ -196,17 +197,6 @@ impl Smear {
             };
             *px = straight(mix(here, left, share));
         }
-        let inside = rect.intersect(canvas);
-        if inside.is_empty() {
-            return;
-        }
-        let rows: Vec<Px> = (inside.y..inside.y + inside.h)
-            .flat_map(|y| {
-                let from = ((y - rect.y) * self.side + inside.x - rect.x) as usize;
-                pixels[from..from + inside.w as usize].to_vec()
-            })
-            .collect();
-        layer.write_painted(inside, &rows);
-        self.touched = self.touched.union(inside);
+        self.touched = self.touched.union(put_part(layer, canvas, rect, &pixels));
     }
 }

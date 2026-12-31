@@ -58,7 +58,7 @@ pub fn show(app: &mut PhotogonApp, ctx: &Context, dialog: &mut FocusDialog) -> O
         let mask = dialog.mask.clone();
         dialog.preview.show(ui, &mask);
         ui.weak(
-            "Basic: local sharpness only. The preview is a reduced copy, so the result \
+            "Basic: it goes by how crisp the edges are. The preview is a reduced copy, so the result \
              at full size can differ a little.",
         );
     });

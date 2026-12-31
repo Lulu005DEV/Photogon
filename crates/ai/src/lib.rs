@@ -3,6 +3,7 @@
 //! file its makers publish; nothing here is part of the installer, and no
 //! picture ever leaves the computer.
 
+mod boxed;
 pub mod catalog;
 pub mod click;
 pub mod fetch;

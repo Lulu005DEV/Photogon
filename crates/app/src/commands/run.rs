@@ -135,53 +135,9 @@ impl PhotogonApp {
             | C::Flatten
             | C::RaiseLayer
             | C::LowerLayer => self.run_layer_command(ctx, command),
-            C::LinkLayers
-            | C::UnlinkLayers
-            | C::AlignLeft
-            | C::AlignHCenter
-            | C::AlignRight
-            | C::AlignTop
-            | C::AlignVCenter
-            | C::AlignBottom
-            | C::DistributeHCenters
-            | C::DistributeVCenters
-            | C::DistributeHSpacing
-            | C::DistributeVSpacing
-            | C::LockTransparency
-            | C::LockPixels
-            | C::LockPosition
-            | C::LockAll
-            | C::SelectAllLayers
-            | C::CopyLayers
-            | C::PasteLayers => self.run_arrange_command(command),
-            C::Reselect
-            | C::LayerViaCopy
-            | C::LayerViaCut
-            | C::MergeSelected
-            | C::MergeVisible
-            | C::StampVisible
-            | C::StampSelected => self.run_stack_command(ctx, command),
-            C::CommandSearch
-            | C::Preferences
-            | C::NewLayerDialog
-            | C::Revert
-            | C::SaveCopy
-            | C::PlaceFile
-            | C::QuickExport
-            | C::ExportSlices
-            | C::CloseOthers
-            | C::CloseAll
-            | C::MoveTabLeft
-            | C::MoveTabRight
-            | C::NextDocument
-            | C::PreviousDocument
-            | C::NewSnapshot
-            | C::DefineBrushTip
-            | C::ImportBrushes
-            | C::ImportPresets
-            | C::ExportBrushes
-            | C::AddPattern
-            | C::NewPatternTile => self.run_extra_command(ctx, command),
+            arrange_commands!() => self.run_arrange_command(command),
+            stack_commands!() => self.run_stack_command(ctx, command),
+            extra_commands!() => self.run_extra_command(ctx, command),
             C::Trap => self.dialog = Some(Dialog::Trap(Default::default())),
             proof_commands!() => self.run_proof_command(command),
             C::ViewFlip

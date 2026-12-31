@@ -35,12 +35,28 @@ fn shading(scene: &Scene, b: &Bevel, z: &[f32], turn: f32) -> Vec<(f32, f32)> {
     let (up, along) = altitude.clamp(0.0, 90.0).to_radians().sin_cos();
     let light = [azimuth.cos() * along, -azimuth.sin() * along];
     let at = |x: usize, y: usize| z[y.min(h - 1) * w + x.min(w - 1)];
+    // Where two outer slopes meet in a valley neither side is flat. A pixel at
+    // the bottom is as light as the two are together, not as a level one.
+    let valleys = b.style == BevelStyle::Outer;
+    let sides = |before: f32, here: f32, after: f32| {
+        let (down, up) = (here - before, after - here);
+        match valleys && down < 0.0 && up > 0.0 {
+            true => [down * turn, up * turn],
+            false => [(after - before) / 2.0 * turn; 2],
+        }
+    };
     let one = |i: usize| {
         let (x, y) = (i % w, i / w);
-        let gx = (at(x + 1, y) - at(x.saturating_sub(1), y)) / 2.0 * turn;
-        let gy = (at(x, y + 1) - at(x, y.saturating_sub(1))) / 2.0 * turn;
-        let len = (gx * gx + gy * gy + 1.0).sqrt();
-        (up - gx * light[0] - gy * light[1]) / len
+        let gx = sides(at(x.saturating_sub(1), y), z[i], at(x + 1, y));
+        let gy = sides(at(x, y.saturating_sub(1)), z[i], at(x, y + 1));
+        let lit = |gx: f32, gy: f32| {
+            let len = (gx * gx + gy * gy + 1.0).sqrt();
+            (up - gx * light[0] - gy * light[1]) / len
+        };
+        if gx[0] == gx[1] && gy[0] == gy[1] {
+            return lit(gx[0], gy[0]);
+        }
+        (lit(gx[0], gy[0]) + lit(gx[1], gy[0]) + lit(gx[0], gy[1]) + lit(gx[1], gy[1])) / 4.0
     };
     let mut facing: Vec<f32> = (0..z.len()).into_par_iter().map(one).collect();
     contoured(&mut facing, w, &b.gloss, b.gloss_anti_alias);

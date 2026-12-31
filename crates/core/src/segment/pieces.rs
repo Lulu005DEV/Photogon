@@ -1,7 +1,7 @@
 //! The connected pieces of a mask, and putting away the ones that are only
 //! specks.
 
-use super::rim::beside;
+use crate::geom::beside;
 
 /// Calls `see` with every connected piece: whether it is on, and its pixels.
 fn each_piece(on: &[bool], (w, h): (usize, usize), mut see: impl FnMut(bool, &[usize])) {

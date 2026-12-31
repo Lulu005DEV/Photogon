@@ -19,7 +19,7 @@ fn two_layers() -> (Document, LayerId, LayerId) {
 fn at(doc: &Document, id: LayerId, x: i32, y: i32) -> u8 {
     doc.layer(id)
         .unwrap()
-        .mask_coverage(IRect::new(x, y, 1, 1))
+        .mask_on(None, IRect::new(x, y, 1, 1))
         .unwrap()[0]
 }
 

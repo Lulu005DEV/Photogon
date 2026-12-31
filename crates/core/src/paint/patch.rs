@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::heal::{Lay, lay_onto};
 use super::{CloneSource, Inpaint, Onto, heal_onto, inpaint_onto};
 use crate::doc::{Document, LayerId};
 use crate::tile::Plane;
@@ -174,7 +175,7 @@ pub fn content_move_with(
         let vacated = extend || inpaint_onto(doc, id, area, &Inpaint::REMOVE, onto);
         let filled = all.then(|| doc.clone());
         let onto = Onto::default().seeing(filled.as_ref());
-        let placed = heal_onto(doc, id, &target, &original, onto, false);
+        let placed = lay_onto(doc, id, &target, &original, onto, Lay::Thing);
         vacated && placed
     })
 }

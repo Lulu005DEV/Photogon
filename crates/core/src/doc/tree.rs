@@ -173,6 +173,13 @@ impl Document {
         self.insert_at(layer, parent, index)
     }
 
+    /// Whether anything is left when `ids` are deleted with all that is in
+    /// them. A picture keeps one layer.
+    pub fn can_do_without(&self, ids: &[LayerId]) -> bool {
+        let gone = |id: &LayerId| ids.iter().any(|&i| self.subtree(i).contains(id));
+        !ids.is_empty() && !self.layers.keys().all(gone)
+    }
+
     /// Opens a group in the layer list, so that what goes in can be seen.
     pub(super) fn open(&mut self, group: Option<LayerId>) {
         let layer = group.and_then(|g| self.layer_mut(g));

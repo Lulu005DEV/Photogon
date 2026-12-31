@@ -10,12 +10,14 @@ mod region;
 pub mod rest;
 mod scratch;
 mod store;
+mod turn;
 
 pub use ink::{InkPx, InkSample, Sheet};
 pub use page::Tile;
 pub use pixels::Pixels;
 pub use plane::{Plane, Texel};
 pub use store::{Make, Store};
+pub use turn::Whole;
 
 use crate::geom::IRect;
 

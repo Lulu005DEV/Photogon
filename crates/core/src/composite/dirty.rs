@@ -97,15 +97,9 @@ fn dirty_parts(old: Option<&Document>, new: &Document) -> Vec<Part> {
     dirty.into_iter().collect()
 }
 
-/// `dirty_tiles`, plus what the Quick Mask and mask overlays of a window draw:
+/// `dirty_parts`, plus what the Quick Mask and mask overlays of a window draw:
 /// tiles where the selection changed, or everything when the overlaid layer's
 /// mask or settings changed.
-pub fn dirty_tiles_for(old: Option<&Document>, new: &Document, aids: &ViewAids) -> Vec<TileCoord> {
-    let parts = dirty_parts_for(old, new, aids);
-    parts.into_iter().map(|p| p.0).collect()
-}
-
-/// `dirty_tiles_for` with the part of each tile that may differ.
 pub fn dirty_parts_for(old: Option<&Document>, new: &Document, aids: &ViewAids) -> Vec<Part> {
     let mut tiles = dirty_parts(old, new);
     let Some(old) = old else {

@@ -185,11 +185,11 @@ fn older_projects_mix_as_they_did_until_they_are_changed() {
     let bytes = project::to_bytes(&doc).unwrap();
     let mut old = project::from_bytes(&bytes).unwrap().doc;
     assert!(!old.is_light() && old.depth == Depth::Float);
-    assert!(old.offers_blend(BlendMode::Overlay));
+    assert!(old.info.mode.has_blend(old.is_light(), BlendMode::Overlay));
     let seen = render_look(&old, AREA)[0][0];
     old.become_light();
     assert!((render_look(&old, AREA)[0][0] - seen).abs() < 1e-3);
-    assert!(!old.offers_blend(BlendMode::Overlay));
+    assert!(!old.info.mode.has_blend(old.is_light(), BlendMode::Overlay));
 }
 
 #[test]

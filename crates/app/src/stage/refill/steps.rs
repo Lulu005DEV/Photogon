@@ -47,22 +47,12 @@ impl Work {
     }
 
     pub fn note_step(&mut self) {
-        self.ahead.clear();
-        self.past.push(self.moment());
-        if self.past.len() > STEPS {
-            self.past.remove(0);
-        }
+        self.steps.note(self.moment());
     }
 
     pub(super) fn step(&mut self, back: bool) {
         let now = self.moment();
-        let (from, to) = if back {
-            (&mut self.past, &mut self.ahead)
-        } else {
-            (&mut self.ahead, &mut self.past)
-        };
-        if let Some(m) = from.pop() {
-            to.push(now);
+        if let Some(m) = self.steps.go(back, || now) {
             (self.hole, self.sample, self.area) = (m.hole, m.sample, m.area);
             self.touch();
         }

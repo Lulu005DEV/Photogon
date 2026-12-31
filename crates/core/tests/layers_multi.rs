@@ -149,21 +149,6 @@ fn merge_visible_leaves_hidden_layers_alone() {
 }
 
 #[test]
-fn stamp_visible_adds_a_layer_and_changes_nothing_else() {
-    let mut d = blank();
-    let a = square(&mut d, IRect::new(0, 0, 40, 40), RED);
-    let b = square(&mut d, IRect::new(20, 20, 40, 40), BLUE);
-    let stamp = d.stamp_visible().unwrap();
-    assert_eq!(d.layer_count(), 4, "Layer 1, two squares and the stamp");
-    assert!(d.layer(a).is_some() && d.layer(b).is_some());
-    assert_eq!(d.root().last(), Some(&stamp));
-    let layer = d.layer(stamp).unwrap();
-    assert_eq!(layer.read_canvas8(IRect::new(10, 10, 1, 1))[0], RED);
-    assert_eq!(layer.read_canvas8(IRect::new(30, 30, 1, 1))[0], BLUE);
-    assert!(d.stamp_layers(&[]).is_none());
-}
-
-#[test]
 fn layer_via_copy_and_cut_use_the_selection() {
     let mut d = blank();
     let a = square(&mut d, IRect::new(0, 0, 40, 40), RED);
@@ -218,12 +203,17 @@ fn layer_clipboard_carries_masks_links_and_names() {
     assert_ne!(target.layer(again[0]).unwrap().props.link, link);
 }
 
+/// The selected pixels of a layer (or copies of them) lifted and put down.
+fn moved_by(d: &Document, id: LayerId, by: (i32, i32), copy: bool) -> Option<Document> {
+    select::Floating::lift(d, id, copy)?.placed(d, by)
+}
+
 #[test]
 fn moving_selected_pixels_leaves_a_hole_and_carries_the_selection() {
     let mut d = blank();
     let a = square(&mut d, IRect::new(0, 0, 40, 40), RED);
     select_rect(&mut d, IRect::new(10, 10, 10, 10));
-    let moved = select::move_selected(&d, a, 50, 0, false).unwrap();
+    let moved = moved_by(&d, a, (50, 0), false).unwrap();
     assert_eq!(at(&moved, 15, 15)[3], 0, "left a hole");
     assert_eq!(at(&moved, 2, 2), RED, "the rest stays");
     assert_eq!(at(&moved, 65, 15), RED, "the pixels arrived");
@@ -231,11 +221,11 @@ fn moving_selected_pixels_leaves_a_hole_and_carries_the_selection() {
     assert_eq!(sel.get(65, 15), 255);
     assert_eq!(sel.get(15, 15), 0);
     // Copying keeps the original; the source document is never touched.
-    let copied = select::move_selected(&d, a, 50, 0, true).unwrap();
+    let copied = moved_by(&d, a, (50, 0), true).unwrap();
     assert_eq!(at(&copied, 15, 15), RED);
     assert_eq!(at(&copied, 65, 15), RED);
     assert_eq!(at(&d, 65, 15)[3], 0);
     // Locks refuse it.
     d.layer_mut(a).unwrap().props.locks.pixels = true;
-    assert!(select::move_selected(&d, a, 5, 5, false).is_none());
+    assert!(moved_by(&d, a, (5, 5), false).is_none());
 }

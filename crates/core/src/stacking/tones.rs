@@ -3,8 +3,8 @@
 //! is a factor and not a sum, because pictures of one scene differ most in
 //! how long they were exposed.
 
-use super::seams::around;
 use super::small::{Cells, Small};
+use crate::geom::beside;
 
 /// The logarithm of a factor for each cell of the grid.
 pub(super) type Shift = Vec<[f32; 3]>;
@@ -17,7 +17,7 @@ pub(super) fn even_out(layers: &[Small], used: &[u8], cells: &Cells) -> Vec<Opti
     let (w, h) = (cells.w, cells.h);
     let mut known = vec![vec![[0.0f32; 4]; cells.len()]; layers.len()];
     for i in 0..cells.len() {
-        for j in around(i, w, h) {
+        for j in beside(i, w, h) {
             let (a, b) = (usize::from(used[i]), usize::from(used[j]));
             if a == b || a >= layers.len() || b >= layers.len() {
                 continue;

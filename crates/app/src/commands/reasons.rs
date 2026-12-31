@@ -33,6 +33,9 @@ pub fn why(command: Command, app: &PhotogonApp) -> Option<&'static str> {
     if needs_selection(command) && tab.doc.selection.is_none() {
         return Some("Make a selection first.");
     }
+    if command == C::DeleteLayer && !tab.doc.can_do_without(&tab.targets()) {
+        return Some("A picture keeps at least one layer.");
+    }
     if matches!(
         command,
         effect_commands!() | Command::Invert | Command::LastFilter | Command::Trap

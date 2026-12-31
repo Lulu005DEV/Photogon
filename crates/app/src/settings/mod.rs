@@ -94,6 +94,8 @@ pub struct Settings {
     pub proofs: Vec<crate::color_settings::SavedProof>,
     /// Whether tools use trained models and offer to download them.
     pub models: crate::models::ModelPrefs,
+    /// Whether Photogon looks for new versions of itself.
+    pub updates: crate::updates::UpdatePrefs,
     /// Saved workspaces and the one in use.
     pub workspaces: Workspaces,
     /// Which tools the strip shows, in what order.
@@ -154,6 +156,7 @@ impl Default for Settings {
             color: Default::default(),
             proofs: Vec::new(),
             models: Default::default(),
+            updates: Default::default(),
             history_log: Default::default(),
             workspaces: Workspaces::default(),
             toolbar: ToolbarPrefs::default(),

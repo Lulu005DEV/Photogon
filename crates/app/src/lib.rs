@@ -49,6 +49,7 @@ pub mod text_styles;
 pub mod theme;
 pub mod tools;
 pub mod transforming;
+pub mod updates;
 pub mod widgets;
 pub mod workspace;
 
@@ -70,5 +71,6 @@ impl eframe::App for PhotogonApp {
     fn on_exit(&mut self) {
         self.sync_settings();
         self.keep_unsaved();
+        self.hand_over();
     }
 }

@@ -2,6 +2,7 @@
 //! rows of pixels.
 
 pub use super::patterns_in::tiles as patterns;
+pub use super::raw::Cursor;
 pub use super::write::desc::{Desc, Val};
 pub use super::write::out::Out;
 pub use super::write::pack::packed_rows;

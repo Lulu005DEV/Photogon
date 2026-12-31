@@ -2,8 +2,8 @@
 
 use super::{Dab, Mixer, mix, premultiplied, straight};
 use crate::composite::render;
-use crate::depth::Px;
 use crate::doc::Document;
+use crate::paint::onto::put_part;
 use crate::paint::selection_weights;
 use crate::tile::Sheet;
 
@@ -50,17 +50,6 @@ impl Mixer {
             let kept = 1.0 - cover * paint[3];
             *px = straight([0, 1, 2, 3].map(|k| here[k] * kept + paint[k] * cover));
         }
-        let inside = rect.intersect(canvas);
-        if inside.is_empty() {
-            return;
-        }
-        let rows: Vec<Px> = (inside.y..inside.y + inside.h)
-            .flat_map(|y| {
-                let from = ((y - rect.y) * side + inside.x - rect.x) as usize;
-                pixels[from..from + inside.w as usize].to_vec()
-            })
-            .collect();
-        layer.write_painted(inside, &rows);
-        self.touched = self.touched.union(inside);
+        self.touched = self.touched.union(put_part(layer, canvas, rect, &pixels));
     }
 }

@@ -208,6 +208,7 @@ impl PhotogonApp {
             notes.push("Save a Photogon project too, to keep everything.".into());
             // Stay open so that the project can still be saved.
             self.quitting = false;
+            self.updates.stay();
         }
         if job.copy {
             self.status = format!("Saved a copy as {name}");
@@ -233,6 +234,7 @@ impl PhotogonApp {
     /// A save that was called off also calls off closing and quitting.
     pub fn stop_closing(&mut self) {
         self.quitting = false;
+        self.updates.stay();
         self.closing.clear();
     }
 }

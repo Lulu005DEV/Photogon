@@ -74,20 +74,6 @@ pub(super) fn mean_width(sigma: f32) -> f32 {
     ((3.0 * sigma * sigma + 1.0).sqrt() - 0.15).max(1.0)
 }
 
-/// A Gaussian cut off at `reach` pixels, so nothing spreads further.
-pub fn gaussian_within(data: &mut [f32], width: usize, height: usize, sigma: f32, reach: f32) {
-    if sigma <= 1e-3 || width == 0 || height == 0 {
-        return;
-    }
-    let reach = (reach.round() as i32).max(1);
-    let mut kernel: Vec<f32> = (-reach..=reach)
-        .map(|i| (-((i * i) as f32) / (2.0 * sigma * sigma)).exp())
-        .collect();
-    let total: f32 = kernel.iter().sum();
-    kernel.iter_mut().for_each(|w| *w /= total);
-    both_axes(data, width, height, |row, out| convolve(row, out, &kernel));
-}
-
 /// A square mean filter of side `2 * radius + 1`.
 pub fn box_blur(data: &mut [f32], width: usize, height: usize, radius: usize) {
     if radius > 0 && width > 0 && height > 0 {

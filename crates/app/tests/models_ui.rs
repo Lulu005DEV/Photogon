@@ -72,6 +72,17 @@ fn not_now_goes_on_without_the_model_and_does_not_ask_twice() {
 }
 
 #[test]
+fn sky_replacement_asks_first_and_then_opens() {
+    let (mut h, dir) = ball("sky");
+    run_command(&mut h, Command::SkyReplacement);
+    assert!(h.query_by_label("Download EfficientSAM?").is_some());
+    click(&mut h, "Not Now");
+    settle(&mut h);
+    assert!(h.query_by_label("Sunset").is_some(), "the dialog itself");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn escape_calls_the_whole_thing_off() {
     let (mut h, dir) = ball("escape");
     run_command(&mut h, Command::SelectSubject);

@@ -51,7 +51,10 @@ pub fn spot_heal(
     match source {
         Some(source) => heal_onto(doc, id, coverage, &source, onto, false),
         // Also where there is too little around the spot to work from.
-        None => inpaint_onto(doc, id, coverage, &Inpaint::SPOT, onto),
+        None => {
+            let how = Inpaint::spot(coverage.content_bounds());
+            inpaint_onto(doc, id, coverage, &how, onto)
+        }
     }
 }
 

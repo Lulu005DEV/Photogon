@@ -30,7 +30,7 @@ fn masked() -> (Document, LayerId) {
 fn cover(doc: &Document, id: LayerId, x: i32, y: i32) -> u8 {
     doc.layer(id)
         .unwrap()
-        .mask_coverage(IRect::new(x, y, 1, 1))
+        .mask_on(None, IRect::new(x, y, 1, 1))
         .unwrap()[0]
 }
 
@@ -161,7 +161,7 @@ fn a_simple_psd_vector_mask_stays_a_path() {
     assert!(layer.mask.is_none());
     let path = layer.vector_mask_path().unwrap();
     assert_eq!(path.subpaths[0].anchors[2].point, [40.0, 40.0]);
-    let at = |x, y| layer.mask_coverage(IRect::new(x, y, 1, 1)).unwrap()[0];
+    let at = |x, y| layer.mask_on(None, IRect::new(x, y, 1, 1)).unwrap()[0];
     assert_eq!((at(28, 28), at(10, 10), at(45, 45)), (255, 0, 0));
 }
 
@@ -172,6 +172,6 @@ fn a_subtracted_psd_vector_mask_stays_a_path_too() {
     assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
     let layer = loaded.doc.layers().find(|l| l.props.name == "Red").unwrap();
     assert_eq!(layer.vector_mask_path().unwrap().subpaths.len(), 2);
-    let at = |x, y| layer.mask_coverage(IRect::new(x, y, 1, 1)).unwrap()[0];
+    let at = |x, y| layer.mask_on(None, IRect::new(x, y, 1, 1)).unwrap()[0];
     assert_eq!((at(20, 20), at(28, 28), at(10, 10)), (255, 0, 0));
 }

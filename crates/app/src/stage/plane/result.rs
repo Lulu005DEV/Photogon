@@ -25,7 +25,7 @@ pub(super) fn show_result(app: &mut PhotogonApp, w: &Work) {
 
 pub(super) fn finish(app: &mut PhotogonApp, w: &mut Work, keep: bool) {
     w.lay_down();
-    let changed = w.past.iter().any(|m| !m.pixels.same_as(&w.pixels));
+    let changed = w.steps.past().iter().any(|m| !m.pixels.same_as(&w.pixels));
     show_result(app, w);
     let made: Option<Document> = app.tab().filter(|t| t.id == w.tab).map(|t| t.doc.clone());
     app.cancel_preview();

@@ -16,7 +16,7 @@ pub struct Store {
 }
 
 /// The fingerprint of a file, as in `Part::print`.
-fn print_of(path: &Path, done: &AtomicU64) -> Result<String> {
+pub(crate) fn print_of(path: &Path, done: &AtomicU64) -> Result<String> {
     let mut file = File::open(path)?;
     let mut sum = Sha256::new();
     let mut buffer = vec![0; 1 << 20];

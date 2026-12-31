@@ -86,15 +86,6 @@ impl Click {
         })
     }
 
-    /// The object that the hints point at, as large as the picture.
-    pub fn find(&self, seen: &Seen, hints: &[Hint]) -> Result<Found> {
-        let all = self.all(seen, hints)?.into_iter();
-        let best = all.max_by(|a, b| a.sure.total_cmp(&b.sure));
-        let mut best = best.ok_or(Error::Damaged)?;
-        best.map = best.map.resized(seen.w, seen.h);
-        Ok(best)
-    }
-
     /// Everything the hints can mean, from a part to the whole, in the small
     /// size the model gives.
     pub fn all(&self, seen: &Seen, hints: &[Hint]) -> Result<Vec<Found>> {

@@ -39,6 +39,14 @@ impl Inpaint<'_> {
         seed: 11,
         by: None,
     };
+    /// The same for a spot this large, which needs more to choose from.
+    pub fn spot(bounds: IRect) -> Inpaint<'static> {
+        Inpaint {
+            reach: Self::SPOT.reach.max(bounds.w.max(bounds.h)),
+            ..Self::SPOT
+        }
+    }
+
     /// For taking something out: looks over the whole layer.
     pub const REMOVE: Inpaint<'static> = Inpaint {
         radius: 4,
@@ -134,6 +142,7 @@ pub fn inpaint_onto(
         w,
         h,
         px: known.iter().map(|&p| premultiplied(p)).collect(),
+        busy: Vec::new(),
         hole: hole.clone(),
         barred: Vec::new(),
     };

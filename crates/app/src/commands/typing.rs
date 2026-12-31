@@ -38,10 +38,12 @@ pub fn attach_text(app: &mut PhotogonApp, id: photogon_core::LayerId, commands: 
 }
 
 /// The active layer is an editable text layer.
-fn active_text(app: &PhotogonApp) -> Option<photogon_core::LayerId> {
+fn active_text(app: &PhotogonApp) -> Option<&TextSpec> {
     let layer = app.tab()?.doc.active_layer()?;
-    (matches!(layer.props.kind, LayerKind::Text(_)) && !layer.props.locks.pixels)
-        .then_some(layer.id)
+    match &layer.props.kind {
+        LayerKind::Text(spec) if !layer.props.locks.pixels => Some(spec),
+        _ => None,
+    }
 }
 
 pub fn enabled(command: Command, app: &PhotogonApp) -> bool {
@@ -59,6 +61,9 @@ pub fn enabled(command: Command, app: &PhotogonApp) -> bool {
             .tab()
             .and_then(|t| t.doc.active_layer())
             .is_some_and(|l| matches!(l.props.kind, LayerKind::Text(_))),
+        C::TextDetachPath => active_text(app).is_some_and(|s| s.on_path.is_some()),
+        C::TextToPoint => active_text(app).is_some_and(|s| s.box_width.is_some()),
+        C::TextToParagraph => active_text(app).is_some_and(|s| s.box_width.is_none()),
         _ => active_text(app).is_some(),
     }
 }

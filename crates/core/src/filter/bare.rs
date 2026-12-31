@@ -18,9 +18,16 @@ pub(super) fn colors(image: &Image) -> Image {
     let (all, any) = (seen.iter().all(|s| *s), seen.contains(&true));
     if any && !all {
         let near = nearest(&seen, image.width, image.height);
-        for (i, from) in near.into_iter().enumerate().filter(|(i, _)| !seen[*i]) {
-            let [r, g, b, _] = data[from];
-            data[i] = [r, g, b, 0.0];
+        // Between two that are as near the search takes the one it finds
+        // first. Looking from the other end as well gives the other, so that
+        // a mirrored picture comes out the same.
+        let last = seen.len() - 1;
+        let back: Vec<bool> = seen.iter().rev().copied().collect();
+        let back = nearest(&back, image.width, image.height);
+        for i in (0..seen.len()).filter(|&i| !seen[i]) {
+            let (one, two) = (data[near[i]], data[last - back[last - i]]);
+            let color = [0, 1, 2].map(|c| (one[c] + two[c]) / 2.0);
+            data[i] = [color[0], color[1], color[2], 0.0];
         }
     }
     Image {

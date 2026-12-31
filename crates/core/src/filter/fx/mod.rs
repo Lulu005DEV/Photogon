@@ -11,6 +11,7 @@ mod brush_strokes;
 mod camera;
 mod camera_mix;
 mod cells;
+mod cutout;
 mod dehaze;
 mod distort;
 mod edge_blurs;
@@ -37,6 +38,7 @@ mod restore;
 mod shadows;
 mod shadows_math;
 mod shake;
+mod shake_find;
 #[cfg(test)]
 mod shake_tests;
 mod shape_blur;

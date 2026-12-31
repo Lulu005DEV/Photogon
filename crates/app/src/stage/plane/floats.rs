@@ -9,18 +9,6 @@ use photogon_core::vanish::{Float, Picture};
 use photogon_core::{Document, composite::render, io};
 use std::path::Path;
 
-/// The eight handles round a float, from -1 to 1.
-pub(super) const HANDLES: [(i8, i8); 8] = [
-    (-1, -1),
-    (0, -1),
-    (1, -1),
-    (1, 0),
-    (1, 1),
-    (0, 1),
-    (-1, 1),
-    (-1, 0),
-];
-
 pub(super) fn handle(f: &Float, (x, y): (i8, i8)) -> (f64, f64) {
     f.place(f64::from(x) * 0.5 + 0.5, f64::from(y) * 0.5 + 0.5)
 }

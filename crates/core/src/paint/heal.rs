@@ -1,18 +1,19 @@
 //! Healing: take texture from the source, then shift its tones so that they
 //! meet the surroundings of the painted area without a seam.
 
+use super::carried::blend;
 use super::{CloneSource, Onto, can_paint, selection_weights};
 use crate::composite::render;
 use crate::depth::Px;
 use crate::doc::{Document, LayerId};
-use crate::geom::IRect;
+use crate::geom::{IRect, beside};
 use crate::tile::Plane;
 
-type Tone = [f32; 3];
+pub(super) type Tone = [f32; 3];
 
 /// Fills the free cells with a smooth surface through the fixed ones (Laplace's
 /// equation), solving a half-size copy first so that large areas converge.
-fn solve(values: &mut [Tone], fixed: &[bool], w: usize, h: usize) {
+pub(super) fn solve(values: &mut [Tone], fixed: &[bool], w: usize, h: usize) {
     if w > 8 && h > 8 {
         let (cw, ch) = (w.div_ceil(2), h.div_ceil(2));
         let mut coarse = vec![[0.0; 3]; cw * ch];
@@ -36,16 +37,9 @@ fn solve(values: &mut [Tone], fixed: &[bool], w: usize, h: usize) {
     let free: Vec<usize> = (0..w * h).filter(|&i| !fixed[i]).collect();
     for _ in 0..40 {
         for &i in &free {
-            let (x, y) = (i % w, i / w);
-            let around = [
-                (x > 0).then(|| i - 1),
-                (x + 1 < w).then(|| i + 1),
-                (y > 0).then(|| i - w),
-                (y + 1 < h).then(|| i + w),
-            ];
             let mut sum = [0.0; 3];
             let mut n = 0.0;
-            for j in around.into_iter().flatten() {
+            for j in beside(i, w, h) {
                 for k in 0..3 {
                     sum[k] += values[j][k];
                 }
@@ -105,11 +99,35 @@ pub fn heal_onto(
     onto: Onto,
     clear: bool,
 ) -> bool {
+    let how = if clear { Lay::Detail } else { Lay::Tones };
+    lay_onto(doc, id, coverage, source, onto, how)
+}
+
+/// How the pixels of the source meet the ones around them.
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Lay {
+    /// All of it takes on their tones.
+    Tones,
+    /// Only what differs from the source's own surroundings comes over.
+    Detail,
+    /// What lies behind an edge of its own keeps its colors.
+    Thing,
+}
+
+pub(super) fn lay_onto(
+    doc: &mut Document,
+    id: LayerId,
+    coverage: &Plane<u8>,
+    source: &CloneSource,
+    onto: Onto,
+    how: Lay,
+) -> bool {
     if !doc.is_rgb() {
         return doc.in_rgb(id, onto.seen, |doc, seen| {
-            heal_onto(doc, id, coverage, source, onto.seeing(seen), clear)
+            lay_onto(doc, id, coverage, source, onto.seeing(seen), how)
         });
     }
+    let clear = how == Lay::Detail;
     let canvas = doc.canvas();
     let rect: IRect = coverage.content_bounds().inflate(1).intersect(canvas);
     if rect.is_empty() || !can_paint(doc, id) {
@@ -119,15 +137,21 @@ pub fn heal_onto(
     let covered = coverage.read_rect(rect);
     let from = source.read(doc, rect);
     let there = onto.seen.map(|view| render(view, rect));
+    let Some(own) = doc.layer(id) else {
+        return false;
+    };
+    let mut pixels = own.read_canvas(rect);
+    let there = there.unwrap_or_else(|| pixels.clone());
+    let (w, h) = (rect.w as usize, rect.h as usize);
+    let (shift, shown) = match how {
+        Lay::Thing => blend((doc, source, rect), (&there, &from), &covered),
+        _ => (shifts(&there, &from, &covered, (w, h), clear), Vec::new()),
+    };
     let Some(layer) = doc.layer_mut(id) else {
         return false;
     };
-    let mut pixels = layer.read_canvas(rect);
-    let there = there.unwrap_or_else(|| pixels.clone());
-    let (w, h) = (rect.w as usize, rect.h as usize);
-    let shift = shifts(&there, &from, &covered, (w, h), clear);
     for (i, px) in pixels.iter_mut().enumerate() {
-        let amount = onto.amount(covered[i], weights[i]);
+        let amount = onto.amount(covered[i], weights[i]) * shown.get(i).unwrap_or(&1.0);
         if amount <= 0.0 || from[i][3] <= 0.0 {
             continue;
         }

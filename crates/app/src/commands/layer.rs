@@ -19,6 +19,9 @@ impl PhotogonApp {
             return;
         };
         let targets = tab.targets();
+        if !tab.doc.can_do_without(&targets) {
+            return;
+        }
         tab.edit("Delete Layer", |doc| {
             targets.iter().for_each(|&id| {
                 doc.remove(id);

@@ -1,8 +1,9 @@
 //! Drawing what floats over the picture in Vanishing Point.
 
 use super::draw::Eye;
-use super::floats::{HANDLES, handle};
+use super::floats::handle;
 use super::{Kit, Work};
+use crate::tools::BOX_HANDLES as HANDLES;
 use crate::tools::overlay;
 use egui::epaint::Vertex;
 use egui::{Color32, Mesh, Pos2, Shape, Stroke as Pen, Ui, pos2};

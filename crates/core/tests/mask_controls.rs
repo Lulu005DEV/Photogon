@@ -26,7 +26,7 @@ fn masked() -> (Document, LayerId) {
 fn cover(doc: &Document, id: LayerId, x: i32, y: i32) -> u8 {
     doc.layer(id)
         .unwrap()
-        .mask_coverage(IRect::new(x, y, 1, 1))
+        .mask_on(None, IRect::new(x, y, 1, 1))
         .unwrap()[0]
 }
 
@@ -75,7 +75,7 @@ fn feather_blurs_the_edge_without_touching_the_mask() {
     let tile = doc
         .layer(id)
         .unwrap()
-        .mask_coverage(IRect::new(0, 0, 64, 64))
+        .mask_on(None, IRect::new(0, 0, 64, 64))
         .unwrap();
     assert_eq!(tile.len(), 64 * 64);
 }

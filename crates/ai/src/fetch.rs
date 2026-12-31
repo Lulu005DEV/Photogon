@@ -1,4 +1,4 @@
-//! Downloading a model. The transfer itself is done by `curl`, which is part
+//! Downloading a model, or a new version of Photogon. The transfer itself is done by `curl`, which is part
 //! of Windows 10 and 11: it uses the certificates of Windows, picks up where
 //! a broken download stopped, and needs no code of ours.
 
@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use crate::catalog::Part;
+use crate::store::print_of;
 use crate::{Error, Model, Store};
 
 /// How far a download is. Shared between the download and who watches it.
@@ -63,19 +64,19 @@ fn curl() -> PathBuf {
     }
 }
 
-fn start(part: &Part, to: &Path) -> Result<Child, Failed> {
+/// Photogon's own server for tests may answer without a certificate.
+fn is_test(from: &str) -> bool {
+    cfg!(debug_assertions) && from.starts_with("http://127.0.0.1:")
+}
+
+fn ask(from: &str) -> Command {
+    let kinds = if is_test(from) { "=http" } else { "=https" };
     let mut command = Command::new(curl());
     command
         .args(["--fail", "--location", "--silent", "--show-error"])
-        .args(["--proto", "=https", "--proto-redir", "=https"])
+        .args(["--proto", kinds, "--proto-redir", kinds])
         .args(["--connect-timeout", "30", "--retry", "2"])
-        // A minute with next to nothing coming in is a broken line.
-        .args(["--speed-limit", "1000", "--speed-time", "60"])
-        .args(["--continue-at", "-", "--output"])
-        .arg(to)
-        .arg(part.from)
         .stdin(Stdio::null())
-        .stdout(Stdio::null())
         .stderr(Stdio::piped());
     #[cfg(windows)]
     {
@@ -83,7 +84,33 @@ fn start(part: &Part, to: &Path) -> Result<Child, Failed> {
         // No black window.
         command.creation_flags(0x0800_0000);
     }
+    command
+}
+
+fn start(from: &str, to: &Path) -> Result<Child, Failed> {
+    let mut command = ask(from);
+    command
+        // A minute with next to nothing coming in is a broken line.
+        .args(["--speed-limit", "1000", "--speed-time", "60"])
+        .args(["--continue-at", "-", "--output"])
+        .arg(to)
+        .arg(from)
+        .stdout(Stdio::null());
     command.spawn().map_err(|_| Failed::NoCurl)
+}
+
+/// A short text from a server that wants to know who asks for it.
+pub fn text(from: &str, who: &str) -> Result<String, Failed> {
+    let mut command = ask(from);
+    command
+        .args(["--max-time", "30", "--max-filesize", "4000000"])
+        .args(["--user-agent", who])
+        .arg(from);
+    let out = command.output().map_err(|_| Failed::NoCurl)?;
+    match out.status.success() {
+        true => Ok(String::from_utf8_lossy(&out.stdout).into_owned()),
+        false => Err(meaning(out.status.code())),
+    }
 }
 
 /// What the numbers that curl ends with mean.
@@ -102,17 +129,23 @@ fn length(path: &Path) -> u64 {
     fs::metadata(path).map_or(0, |m| m.len())
 }
 
-fn part(store: &Store, part: &Part, before: u64, progress: &Progress) -> Result<(), Failed> {
-    let to = store.growing(part);
-    if length(&to) > part.size {
-        fs::remove_file(&to).map_err(|_| Failed::Disk)?;
+/// Brings a file of `size` bytes to `to`, going on where an earlier download
+/// stopped. What it is still has to be checked.
+fn bring(
+    from: &str,
+    to: &Path,
+    size: u64,
+    (before, progress): (u64, &Progress),
+) -> Result<(), Failed> {
+    if length(to) > size {
+        fs::remove_file(to).map_err(|_| Failed::Disk)?;
     }
-    if length(&to) < part.size {
-        let mut child = start(part, &to)?;
+    if length(to) < size {
+        let mut child = start(from, to)?;
         let end = loop {
-            progress.done.store(before + length(&to), Ordering::Relaxed);
+            progress.done.store(before + length(to), Ordering::Relaxed);
             // Nothing can be larger than it should be.
-            if progress.stopped() || length(&to) > part.size {
+            if progress.stopped() || length(to) > size {
                 // It may have ended by itself in the meantime.
                 let _ = child.kill();
                 let _ = child.wait();
@@ -138,7 +171,31 @@ fn part(store: &Store, part: &Part, before: u64, progress: &Progress) -> Result<
             }
         }
     }
-    progress.done.store(before + part.size, Ordering::Relaxed);
+    progress.done.store(before + size, Ordering::Relaxed);
+    Ok(())
+}
+
+/// Downloads one file and checks its size and its fingerprint (SHA-256). What
+/// is not the right file is deleted.
+pub fn file(
+    from: &str,
+    to: &Path,
+    (size, print): (u64, &str),
+    progress: &Progress,
+) -> Result<(), Failed> {
+    bring(from, to, size, (0, progress))?;
+    let own = print_of(to, &AtomicU64::new(0)).map_err(|_| Failed::Disk)?;
+    if length(to) == size && own.eq_ignore_ascii_case(print) {
+        return Ok(());
+    }
+    // If it cannot be deleted either, the next try starts with it again.
+    let _ = fs::remove_file(to);
+    Err(Failed::Wrong)
+}
+
+fn part(store: &Store, part: &Part, before: u64, progress: &Progress) -> Result<(), Failed> {
+    let to = store.growing(part);
+    bring(part.from, &to, part.size, (before, progress))?;
     store.accept(part).map_err(|e| match e {
         Error::Damaged => Failed::Wrong,
         _ => Failed::Disk,

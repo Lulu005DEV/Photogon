@@ -7,15 +7,18 @@
 //! is a trained model when the person has downloaded one, the shapes come
 //! from there (`by_model`).
 
+mod busy;
 mod by_model;
 #[cfg(test)]
 mod by_model_tests;
 mod copies;
+mod even;
 mod grid;
 mod join;
 mod layer;
 mod matcher;
 mod meld;
+mod peel;
 mod refill;
 mod scale;
 mod tones;
@@ -34,6 +37,10 @@ use matcher::{Field, Matcher};
 /// How far to look for a better match once there is a fair one, in pixels.
 const NEARBY: f32 = 24.0;
 
+/// On the smallest copy the hole is so many patches thick. Smaller ones would
+/// lose what is narrower than a patch there and could go on in the hole.
+const LEAST: usize = 3;
+
 /// Runs the passes of one level and returns the matches it ended with. Only
 /// the first, smallest level looks everywhere; after that the matches are
 /// about right and need no more than some looking around.
@@ -46,22 +53,27 @@ fn refine(
 ) -> Option<Field> {
     let known: Vec<bool> = g.hole.iter().map(|h| !h).collect();
     let depth = distance_to(&known, g.w, g.h);
+    let mut peeled = match from {
+        Some(_) => None,
+        None => Some(peel::peel(g, r, &depth)?),
+    };
     let mut field: Option<Field> = None;
     let far = if from.is_some() { NEARBY } else { f32::MAX };
     for pass in 0..passes {
         let m = Matcher::new(g, r, &depth);
         if field.is_none() {
-            field = match from {
-                Some((coarse, w)) => m.lift(coarse, w, rng),
-                None => m.random_field(rng),
+            field = match (from, peeled.take()) {
+                (Some((coarse, w)), _) => m.lift(coarse, w, rng),
+                (None, first) => m.completed(first?, rng),
             };
         }
         let current = field.as_mut()?;
         m.sweep(current, rng, pass % 2 == 0, far);
         let updates = m.vote(current);
         drop(m);
-        for (i, px) in updates {
+        for (i, px, busy) in updates {
             g.px[i] = px;
+            g.busy[i] = busy;
         }
     }
     field
@@ -74,13 +86,13 @@ fn fill(fine: Grid, radius: usize, passes: usize, seed: u32) -> (Grid, bool) {
 }
 
 /// As `fill`; without `meet` the pieces keep the colors they came with.
-fn fill_with(fine: Grid, radius: usize, passes: usize, seed: u32, meet: bool) -> (Grid, bool) {
+fn fill_with(mut fine: Grid, radius: usize, passes: usize, seed: u32, meet: bool) -> (Grid, bool) {
     let patch = 2 * radius + 1;
+    fine.busy = busy::of(&fine);
     let mut levels = vec![fine];
     while levels.len() < 8 {
         let Some(top) = levels.last() else { break };
-        let (hw, hh) = top.hole_size();
-        if hw.max(hh) <= 3 * patch || top.w.min(top.h) < 4 * patch {
+        if top.hole_depth() * 2.0 <= (LEAST * patch) as f32 || top.w.min(top.h) < 4 * patch {
             break;
         }
         let smaller = top.half();

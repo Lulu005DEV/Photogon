@@ -142,3 +142,14 @@ fn the_brush_rubs_out_while_the_tilde_key_is_held() {
     drag(&mut h, (40.0, 30.0), (50.0, 30.0));
     assert_eq!(alpha(&h, 45, 30), 255, "and paints again after it");
 }
+
+#[test]
+fn the_magic_eraser_leaves_the_picture_alone_in_quick_mask_mode() {
+    let mut h = two_colours();
+    run_command(&mut h, Command::QuickMask);
+    choose(&mut h, Tool::MagicEraser);
+    drag(&mut h, (30.0, 30.0), (30.0, 30.0));
+    assert_eq!(alpha(&h, 30, 30), 255);
+    let said = h.state().status.clone();
+    assert!(said.contains("not on masks"), "{said}");
+}

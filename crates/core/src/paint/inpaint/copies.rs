@@ -74,6 +74,7 @@ pub(super) fn beside(g: Grid, ways: &[Way]) -> Grid {
         w: wide,
         h,
         px,
+        busy: Vec::new(),
         hole,
         barred,
     }

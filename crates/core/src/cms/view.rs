@@ -152,12 +152,4 @@ impl ViewTransform {
             }
         }
     }
-
-    /// Which pixels the proof device cannot reproduce; `None` if no proof
-    /// device is set up.
-    pub fn out_of_gamut(&self, block: &[Px]) -> Option<Vec<bool>> {
-        self.device
-            .as_ref()
-            .map(|d| d.cannot(block, GAMUT_TOLERANCE))
-    }
 }

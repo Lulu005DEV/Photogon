@@ -3,6 +3,7 @@
 pub mod abr;
 mod art_history;
 mod brush;
+mod carried;
 mod clone;
 mod clone_warp;
 mod dab;

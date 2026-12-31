@@ -8,17 +8,25 @@ use std::collections::VecDeque;
 use super::banded_cut::Field;
 use super::color_model::Model;
 use super::image::Image;
-use crate::geom::IRect;
+use crate::geom::{IRect, beside};
 
 /// Within this many radii of the stroke distance does not count, and past
 /// `FAR` times that nothing is looked at. Distance is that of a walk: over
 /// even ground it is short, and over edges and texture long.
-const NEAR: f32 = 6.0;
-const FAR: f32 = 3.0;
+const NEAR: f32 = 4.0;
+const FAR: f32 = 4.5;
+/// Past so many radii the region is no longer taken for the thing at first.
+const FAR_OUT: f32 = 12.0;
 /// What each `NEAR` more costs.
 const SLOPE: f64 = 10.0;
 /// What a pixel costs that the color did not reach.
-const MISSED: f64 = 4.0;
+const MISSED: f64 = 0.5;
+/// How much what the brush touched leans towards the thing.
+const TOUCHED: f64 = 6.0;
+/// The colors of the thing and of the rest are learned from where the region
+/// went, and then again from the first cut.
+const ROUNDS: usize = 2;
+const COLORS: (usize, usize) = (6, 8);
 /// A step over even ground, and what a change of color adds to it.
 const STEP: f32 = 0.12;
 const CLIMB: f32 = 45.0;
@@ -79,35 +87,51 @@ pub(super) fn under_stroke(
     for at in (0..w * h).map(place) {
         if seeds[at] && reached[at] {
             inside.push(image.px[at]);
-        } else if !reached[at] || all[at] > radius * NEAR * 2.0 {
+        } else if !seeds[at] && (!reached[at] || all[at] > radius * FAR_OUT) {
             outside.push(image.px[at]);
         }
     }
-    if inside.is_empty() || outside.is_empty() {
-        return reached.to_vec();
-    }
-    let (object, rest) = (Model::fit(&inside, 4), Model::fit(&outside, 6));
-    let cost = |i: usize| {
-        let at = place(i);
-        if core[at] && reached[at] {
-            return (1e9, 0.0);
-        }
-        let far = f64::from((all[at] / (radius * NEAR) - 1.0).max(0.0)) * SLOPE;
-        let missed = if reached[at] { 0.0 } else { MISSED };
-        let (a, b) = (
-            rest.cost(image.px[at]),
-            object.cost(image.px[at]) + far + missed,
-        );
-        let low = a.min(b);
-        (a - low, b - low)
-    };
-    let field = Field {
+    let mut field = Field {
         w,
         h,
         px,
-        costs: (0..w * h).map(cost).collect(),
+        costs: Vec::new(),
     };
-    let side = field.cut_in_two_steps();
+    let mut side = Vec::new();
+    for _ in 0..ROUNDS {
+        if inside.is_empty() || outside.is_empty() {
+            break;
+        }
+        let (object, rest) = (
+            Model::fit(&inside, COLORS.0),
+            Model::fit(&outside, COLORS.1),
+        );
+        let cost = |i: usize| {
+            let at = place(i);
+            if core[at] {
+                return (1e9, 0.0);
+            }
+            let far = f64::from((all[at] / (radius * NEAR) - 1.0).max(0.0)) * SLOPE;
+            let missed = if reached[at] { 0.0 } else { MISSED };
+            let touched = if seeds[at] { TOUCHED } else { 0.0 };
+            let (a, b) = (
+                rest.cost(image.px[at]) + touched,
+                object.cost(image.px[at]) + far + missed,
+            );
+            let low = a.min(b);
+            (a - low, b - low)
+        };
+        field.costs = (0..w * h).map(cost).collect();
+        side = field.cut_in_two_steps();
+        let of = |want: bool| {
+            let on = field.px.iter().zip(&side).filter(|(_, s)| **s == want);
+            on.map(|(p, _)| *p).collect()
+        };
+        (inside, outside) = (of(true), of(false));
+    }
+    if side.is_empty() {
+        return reached.to_vec();
+    }
     let kept = |at: usize| {
         let (x, y) = (
             (at % image.w) as i32 - window.x,
@@ -126,14 +150,7 @@ fn connected(image: &Image, core: &[bool], kept: impl Fn(usize) -> bool) -> Vec<
     let mut queue: VecDeque<usize> = (0..w * h).filter(|&i| core[i] && kept(i)).collect();
     queue.iter().for_each(|&i| out[i] = true);
     while let Some(i) = queue.pop_front() {
-        let (x, y) = (i % w, i / w);
-        let near = [
-            (x > 0).then(|| i - 1),
-            (x + 1 < w).then(|| i + 1),
-            (y > 0).then(|| i - w),
-            (y + 1 < h).then(|| i + w),
-        ];
-        for j in near.into_iter().flatten() {
+        for j in beside(i, w, h) {
             if !out[j] && kept(j) {
                 out[j] = true;
                 queue.push_back(j);

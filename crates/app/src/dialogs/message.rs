@@ -46,8 +46,7 @@ pub fn confirm_close(app: &mut PhotogonApp, ctx: &Context, id: u64) -> Outcome {
         ui.label(format!("“{name}” has unsaved changes."));
         last_line(ui, |ui| {
             if ui.button("Cancel").clicked() {
-                app.quitting = false;
-                app.closing.clear();
+                app.stop_closing();
                 outcome = Outcome::Close;
             }
             if ui.button("Discard").clicked() {
@@ -65,8 +64,7 @@ pub fn confirm_close(app: &mut PhotogonApp, ctx: &Context, id: u64) -> Outcome {
         });
     });
     if super::frame::given_up(&modal) {
-        app.quitting = false;
-        app.closing.clear();
+        app.stop_closing();
         outcome = Outcome::Close;
     }
     outcome

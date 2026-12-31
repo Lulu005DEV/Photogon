@@ -28,7 +28,7 @@ pub use bar::{bar, finish_buttons};
 pub use bar_parts::TransformOptions;
 pub use begin::{begin, begin_with};
 pub use bend::dragged_quad;
-pub use drag::{Grip, pointer};
+pub use drag::{Grip, HANDLES, pointer};
 pub use finish::{has_choice, on_screen, settle, take_picture};
 pub use geometry::{Base, Params};
 pub use menu::menu;

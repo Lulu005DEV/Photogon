@@ -47,9 +47,17 @@ fn the_subject_an_object_and_the_sky_are_found() {
     is_ball(&kit.subject().unwrap().find(&p).unwrap());
     let click = kit.click().unwrap();
     let seen = click.look(&p).unwrap();
-    is_ball(&click.find(&seen, &[Hint::On(450.0, 360.0)]).unwrap().map);
-    let r = [290.0, 210.0, 610.0, 510.0];
-    is_ball(&click.find(&seen, &[Hint::Box(r)]).unwrap().map);
+    let all = click.all(&seen, &[Hint::On(450.0, 360.0)]).unwrap();
+    let surest = all.iter().max_by(|a, b| a.sure.total_cmp(&b.sure));
+    is_ball(&surest.unwrap().map);
+    // A close box, a loose one and one round the whole picture.
+    for r in [
+        [290.0, 210.0, 610.0, 510.0],
+        [200.0, 120.0, 700.0, 590.0],
+        [5.0, 5.0, 895.0, 595.0],
+    ] {
+        is_ball(&click.in_box(&seen, r, None).unwrap().map);
+    }
     let sky = sky::find(&click, &seen, &p).unwrap().unwrap();
     assert!(sky.data[60 * 900 + 450] > 0.8 && sky.data[560 * 900 + 100] < 0.2);
 }

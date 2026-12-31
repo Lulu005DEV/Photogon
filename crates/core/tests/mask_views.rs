@@ -25,7 +25,7 @@ fn masked() -> (Document, LayerId) {
 fn cover(doc: &Document, id: LayerId, x: i32, y: i32) -> u8 {
     doc.layer(id)
         .unwrap()
-        .mask_coverage(IRect::new(x, y, 1, 1))
+        .mask_on(None, IRect::new(x, y, 1, 1))
         .unwrap()[0]
 }
 
@@ -107,7 +107,7 @@ fn mask_controls_are_kept_in_project_files() {
 }
 
 use photogon_core::cms::ViewAids;
-use photogon_core::composite::{dirty_tiles_for, render_tiles_aids};
+use photogon_core::composite::{dirty_parts_for, render_parts};
 use photogon_core::tile::TileCoord;
 
 #[test]
@@ -116,7 +116,8 @@ fn quick_mask_and_mask_view_tint_what_is_left_out() {
     let shape = select::rectangle(IRect::new(0, 0, 32, 64), doc.canvas());
     select::apply(&mut doc, shape, SelectOp::Replace, 0.0);
     let pixel = |aids: &ViewAids, x: usize, y: usize| {
-        let tile = &render_tiles_aids(&doc, &[TileCoord { x: 0, y: 0 }], None, aids)[0];
+        let first = TileCoord { x: 0, y: 0 };
+        let tile = &render_parts(&doc, &[(first, first.rect())], None, aids)[0];
         tile.pixels[y * tile.rect.w as usize + x]
     };
     let off = ViewAids::default();
@@ -157,7 +158,7 @@ fn the_overlay_redraws_only_what_changed() {
         mask_overlay: None,
         ..ViewAids::default()
     };
-    assert!(dirty_tiles_for(Some(&old), &doc, &aids).is_empty());
+    assert!(dirty_parts_for(Some(&old), &doc, &aids).is_empty());
     let mut wide = Document::new(640, 64, Some(WHITE));
     let first = select::rectangle(IRect::new(0, 0, 100, 64), wide.canvas());
     select::apply(&mut wide, first, SelectOp::Replace, 0.0);
@@ -165,17 +166,17 @@ fn the_overlay_redraws_only_what_changed() {
     let more = select::rectangle(IRect::new(300, 10, 20, 20), wide.canvas());
     select::apply(&mut wide, more, SelectOp::Add, 0.0);
     assert_eq!(
-        dirty_tiles_for(Some(&before), &wide, &aids).len(),
+        dirty_parts_for(Some(&before), &wide, &aids).len(),
         1,
         "one tile of three"
     );
     assert!(
-        dirty_tiles_for(Some(&before), &wide, &ViewAids::default()).is_empty(),
+        dirty_parts_for(Some(&before), &wide, &ViewAids::default()).is_empty(),
         "off: a selection needs no redraw"
     );
     let none = Document::new(640, 64, Some(WHITE));
     assert_eq!(
-        dirty_tiles_for(Some(&none), &wide, &aids).len(),
+        dirty_parts_for(Some(&none), &wide, &aids).len(),
         3,
         "a first selection tints everything else"
     );
@@ -185,5 +186,5 @@ fn the_overlay_redraws_only_what_changed() {
         mask_overlay: Some(id),
         ..ViewAids::default()
     };
-    assert!(!dirty_tiles_for(Some(&old), &doc, &on).is_empty());
+    assert!(!dirty_parts_for(Some(&old), &doc, &on).is_empty());
 }

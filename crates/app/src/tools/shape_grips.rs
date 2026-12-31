@@ -25,7 +25,8 @@ pub enum Grip {
     Turn,
 }
 
-pub(super) const SIZES: [(i8, i8); 8] = [
+/// The eight handles round a box: -1, 0 or 1 across and down.
+pub(crate) const SIZES: [(i8, i8); 8] = [
     (-1, -1),
     (0, -1),
     (1, -1),

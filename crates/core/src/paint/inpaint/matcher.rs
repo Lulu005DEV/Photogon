@@ -99,8 +99,7 @@ impl<'a> Matcher<'a> {
             let ra = (a[1] as usize + dy - r) * g.w + a[0] as usize - r;
             let rb = (b[1] as usize + dy - r) * g.w + b[0] as usize - r;
             for dx in 0..=2 * r {
-                let (p, q) = (g.px[ra + dx], g.px[rb + dx]);
-                total += (0..4).map(|k| (p[k] - q[k]) * (p[k] - q[k])).sum::<f32>();
+                total += g.unlike(ra + dx, rb + dx);
             }
             if total > limit {
                 return total;
@@ -119,6 +118,17 @@ impl<'a> Matcher<'a> {
         let mut field = vec![NONE; self.g.w * self.g.h];
         for t in &self.targets {
             field[t[1] as usize * self.g.w + t[0] as usize] = pick(rng);
+        }
+        Some(field)
+    }
+
+    /// Matches for the targets that `field` has none for.
+    pub fn completed(&self, mut field: Field, rng: &mut Rng) -> Option<Field> {
+        let any = self.random_field(rng)?;
+        for (f, a) in field.iter_mut().zip(any) {
+            if *f == NONE {
+                *f = a;
+            }
         }
         Some(field)
     }

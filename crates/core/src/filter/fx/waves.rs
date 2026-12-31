@@ -19,7 +19,8 @@ static RIPPLE: Spec = Spec::new(
         Param::choice("Size", &["Small", "Medium", "Large"], 1),
     ],
 )
-.reach(Reach::Whole);
+.reach(Reach::Whole)
+.spreads();
 
 static WAVE: Spec = Spec::new(
     "Wave",
@@ -36,7 +37,8 @@ static WAVE: Spec = Spec::new(
         Param::seed("Seed"),
     ],
 )
-.reach(Reach::Whole);
+.reach(Reach::Whole)
+.spreads();
 
 static SHEAR: Spec = Spec::new(
     "Shear",
@@ -47,6 +49,7 @@ static SHEAR: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .basic()
 .tip("Slides rows sideways by a preset curve. Photoshop's editable curve is not built.");
 
@@ -65,6 +68,7 @@ static DISPLACE: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .basic()
 .tip("Pushes pixels by a built-in map. Using a picture of your own as the map is not built.");
 

@@ -16,6 +16,7 @@ static WIND: Spec = Spec::new(
     ],
 )
 .reach(Reach::Setting(2, 3.0))
+.spreads()
 .tip("Streaks run sideways from bright or dark edges. Blast is longer; Stagger jitters each row. Turn the layer first for other directions.");
 
 static DIFFUSE: Spec = Spec::new(
@@ -30,7 +31,8 @@ static DIFFUSE: Spec = Spec::new(
         Param::seed("Seed"),
     ],
 )
-.reach(Reach::Fixed(1));
+.reach(Reach::Fixed(1))
+.spreads();
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {
     match kind {

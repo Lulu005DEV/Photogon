@@ -14,7 +14,7 @@ mod shapes;
 pub mod trace;
 mod transform;
 
-pub use float::{Floating, move_selected};
+pub use float::Floating;
 pub use modify::{feather, grow, shrink};
 pub use outline::outline;
 pub use quick_mask::{bounded, everything, tidy};
@@ -82,8 +82,8 @@ pub fn apply(doc: &mut Document, shape: Coverage, op: SelectOp, feather_radius: 
 }
 
 pub fn select_all(doc: &mut Document) {
-    let canvas = doc.canvas();
-    apply(doc, rectangle(canvas, canvas), SelectOp::Replace, 0.0);
+    let all = Plane::filled(doc.canvas(), 255, 0);
+    store(doc, all);
 }
 
 pub fn deselect(doc: &mut Document) {

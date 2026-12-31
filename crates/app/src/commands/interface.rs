@@ -75,6 +75,7 @@ impl PhotogonApp {
                 let report = crate::report::ReportDialog::new(self, ctx);
                 self.dialog = Some(Dialog::Report(report));
             }
+            C::CheckForUpdates => self.look_for_update(ctx, true),
             C::AboutPhotogon => self.dialog = Some(Dialog::About),
             C::ToolKeys => self.dialog = Some(Dialog::ToolKeys(ToolKeys::default())),
             C::CustomizeMenus => {

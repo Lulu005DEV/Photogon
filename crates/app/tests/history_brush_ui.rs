@@ -160,7 +160,9 @@ fn a_step_that_was_discarded_falls_back_with_a_message() {
     h.state_mut().tab_mut().unwrap().use_step_as_source(2);
     run_command(&mut h, Command::Undo);
     run_command(&mut h, Command::Undo);
-    paint_all(&mut h, WHITE); // a new edit throws the two undone steps away
+    // A new edit throws the two undone steps away. White on white would not
+    // be one: it changes nothing.
+    paint_all(&mut h, [0, 0, 0, 255]);
     choose(&mut h, Tool::HistoryBrush);
     h.state_mut().status.clear();
     drag(&mut h, (20.0, 30.0), (60.0, 30.0));

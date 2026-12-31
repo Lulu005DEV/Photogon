@@ -4,6 +4,7 @@
 //! is then taken from the places in the photo that look most like each spot
 //! (after Yi and others, "Contextual Residual Aggregation", 2020).
 
+use crate::geom::beside;
 use std::fmt::Debug;
 
 use super::grid::{Grid, P};
@@ -75,13 +76,7 @@ pub(super) fn holes(g: &Grid) -> Vec<Area> {
         while let Some(i) = stack.pop() {
             let (x, y) = (i % g.w, i / g.w);
             area = area.joined(Area(x, y, x + 1, y + 1));
-            let near = [
-                (x > 0).then(|| i - 1),
-                (x + 1 < g.w).then(|| i + 1),
-                (y > 0).then(|| i - g.w),
-                (y + 1 < g.h).then(|| i + g.w),
-            ];
-            for j in near.into_iter().flatten() {
+            for j in beside(i, g.w, g.h) {
                 if g.hole[j] && !seen[j] {
                     seen[j] = true;
                     stack.push(j);
@@ -165,6 +160,8 @@ fn one(g: &Grid, part: Area, filler: &dyn Filler) -> Option<Vec<P>> {
         w: sw,
         h: sh,
         px: low,
+        // The hole is filled already, so its colors say enough.
+        busy: vec![[0.0; 2]; sw * sh],
         hole,
         barred: Vec::new(),
     };

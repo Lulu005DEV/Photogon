@@ -18,6 +18,7 @@ use photogon_core::{IRect, LayerId, Pixels};
 use result::{finish, show_result};
 use steps::Moment;
 
+use super::steps::Steps;
 use super::{Easel, Next, Stage, foot};
 use crate::app::PhotogonApp;
 use crate::canvas::view::View;
@@ -67,8 +68,7 @@ pub struct Work {
     pub marquee: MarqueeKit,
     pub brush: BrushKit,
     pub note: &'static str,
-    past: Vec<Moment>,
-    ahead: Vec<Moment>,
+    steps: Steps<Moment>,
     load: bool,
     /// Where the last stroke ended.
     last: Option<(usize, (f64, f64))>,
@@ -125,8 +125,7 @@ pub fn begin(app: &mut PhotogonApp) {
         marquee: MarqueeKit::default(),
         brush: BrushKit::new(canvas, app.foreground),
         note: "",
-        past: Vec::new(),
-        ahead: Vec::new(),
+        steps: Steps::new(steps::STEPS),
         load: false,
         last: None,
         shown_float: None,
@@ -179,7 +178,7 @@ pub(super) fn show(app: &mut PhotogonApp, ui: &mut Ui, w: &mut Work) -> Next {
         floats::pasting(app, w, &ctx);
     }
     let hint = side::hint(w);
-    let steps = (!w.past.is_empty(), !w.ahead.is_empty());
+    let steps = w.steps.both();
     foot::show(ui, &mut w.easel, "Vanishing Point", hint, steps, &mut asked);
     Panel::left("plane-tools")
         .exact_size(44.0)

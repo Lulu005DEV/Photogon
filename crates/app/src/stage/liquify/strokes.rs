@@ -46,8 +46,8 @@ pub(super) fn pointer(w: &mut Work, ui: &Ui, p: &Pointer) {
         }
         Phase::Release => {
             w.ended = w.last.take();
-            if w.past.last() == Some(&w.mesh) {
-                w.past.pop();
+            if w.steps.past().last() == Some(&w.mesh) {
+                w.steps.forget();
             }
         }
     }

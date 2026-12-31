@@ -155,7 +155,7 @@ fn rebuild(ui: &mut Ui, w: &mut Work) {
             done = ui.button("Keep").clicked();
             if ui.button("Take Back").clicked() {
                 w.mesh.clone_from(full);
-                w.past.pop();
+                w.steps.forget();
                 done = true;
             }
         });

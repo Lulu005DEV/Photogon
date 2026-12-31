@@ -1,6 +1,7 @@
 //! An area on the planes, and pictures that float over them.
 
-use super::floats::{HANDLES, handle, size};
+use super::floats::{handle, size};
+use crate::tools::BOX_HANDLES as HANDLES;
 
 use photogon_core::vanish::{Float, Heal};
 

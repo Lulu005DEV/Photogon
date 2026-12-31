@@ -1,9 +1,9 @@
 //! What is in a layer's tiles: where, how much, and whether it differs.
 
+use super::TileCoord;
 use super::ink::InkSample;
 use super::pixels::{Pixels, both, each, seen};
 use super::store::{Make, Store};
-use super::{Tile, TileCoord};
 use crate::depth::{Depth, Sample};
 use crate::geom::IRect;
 
@@ -87,22 +87,5 @@ impl Pixels {
             }
         }
         out
-    }
-
-    /// One 8-bit tile for display, if the tile exists.
-    pub fn tile_u8(&self, coord: TileCoord) -> Option<Tile<[u8; 4]>> {
-        match self {
-            Pixels::U8(p) => p.tile(coord).cloned(),
-            _ => {
-                let rect = coord.rect();
-                self.coords()
-                    .contains(&coord)
-                    .then(|| Pixels::from_rect(Depth::Eight, rect, &self.read_rect(rect)))
-                    .and_then(|p| match p {
-                        Pixels::U8(plane) => plane.tile(coord).cloned(),
-                        _ => None,
-                    })
-            }
-        }
     }
 }

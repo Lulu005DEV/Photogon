@@ -23,13 +23,8 @@ pub enum MaskStart {
 
 impl super::Layer {
     /// Coverage over canvas `rect` of the pixel mask and the vector mask,
-    /// whichever are present and switched on.
-    pub fn mask_coverage(&self, rect: IRect) -> Option<Vec<u8>> {
-        self.mask_on(None, rect)
-    }
-
-    /// `mask_coverage` on a canvas, where a feathered mask stays whole along
-    /// the edges.
+    /// whichever are present and switched on. Given the canvas, a feathered
+    /// mask stays whole along its edges.
     pub fn mask_on(&self, canvas: Option<IRect>, rect: IRect) -> Option<Vec<u8>> {
         let pixels = if self.props.mask_disabled {
             None

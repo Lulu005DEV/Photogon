@@ -37,9 +37,41 @@ fn inks(rgb: [f32; 3]) -> [f32; 4] {
     [cut(c), cut(m), cut(y), k]
 }
 
-/// One screen's dot sizes: how full each cell of a grid turned by `angle` is.
+/// The radius of a dot that covers so much of its cell, whose side is 1. Up to
+/// a half the dot is round; larger ones run into their neighbors, and what
+/// lies beyond the cell's sides is not counted twice.
+fn reach_of(share: f32) -> f32 {
+    let covers = |r: f32| {
+        let disc = std::f32::consts::PI * r * r;
+        if r <= 0.5 {
+            return disc;
+        }
+        let beyond = r * r * (0.5 / r).acos() - 0.5 * (r * r - 0.25).sqrt();
+        disc - 4.0 * beyond
+    };
+    if share <= std::f32::consts::FRAC_PI_4 {
+        return (share / std::f32::consts::PI).sqrt();
+    }
+    let (mut low, mut high) = (0.5, std::f32::consts::FRAC_1_SQRT_2);
+    for _ in 0..12 {
+        let mid = (low + high) / 2.0;
+        if covers(mid) < share {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    if share >= 1.0 {
+        std::f32::consts::FRAC_1_SQRT_2
+    } else {
+        (low + high) / 2.0
+    }
+}
+
+/// One screen: how large the dot in each cell of a grid turned by `angle` is,
+/// as a part of the cell.
 struct Screen {
-    levels: Vec<f32>,
+    sizes: Vec<f32>,
     first: (i32, i32),
     width: usize,
     cell: f32,
@@ -74,24 +106,25 @@ impl Screen {
         let ((i0, i1), (j0, j1)) = (range(|c| c.0), range(|c| c.1));
         let width = (i1 - i0 + 1) as usize;
         let d = cell * 0.25;
-        let levels = (0..(j1 - j0 + 1) as usize * width)
+        let sizes = (0..(j1 - j0 + 1) as usize * width)
             .into_par_iter()
             .map(|n| {
                 let (i, j) = (i0 + (n % width) as i32, j0 + (n / width) as i32);
                 let (u, v) = ((i as f32 + 0.5) * cell, (j as f32 + 0.5) * cell);
-                let sum: f32 = [(0.0, 0.0), (d, 0.0), (-d, 0.0), (0.0, d), (0.0, -d)]
-                    .iter()
-                    .map(|&(a, b)| {
-                        let (u, v) = (u + a, v + b);
-                        let (x, y) = (u * cos - v * sin, u * sin + v * cos);
-                        level(bilinear(image, x - ox, y - oy))
-                    })
-                    .sum();
-                (sum / 5.0).clamp(0.0, 1.0)
+                let (mut sum, mut seen) = (0.0f32, 0.0f32);
+                for (a, b) in [(0.0, 0.0), (d, 0.0), (-d, 0.0), (0.0, d), (0.0, -d)] {
+                    let (u, v) = (u + a, v + b);
+                    let (x, y) = (u * cos - v * sin, u * sin + v * cos);
+                    // Clear places have no color to go by.
+                    let p = bilinear(image, x - ox, y - oy);
+                    sum += level(p) * p[3];
+                    seen += p[3];
+                }
+                reach_of((sum / seen.max(1e-6)).clamp(0.0, 1.0))
             })
             .collect();
         Self {
-            levels,
+            sizes,
             first: (i0, j0),
             width,
             cell,
@@ -107,12 +140,11 @@ impl Screen {
             (u / self.cell).floor() as i32,
             (v / self.cell).floor() as i32,
         );
-        let radius = self.cell / std::f32::consts::SQRT_2;
         let mut cover: f32 = 0.0;
         for j in cj - 1..=cj + 1 {
             for i in ci - 1..=ci + 1 {
                 let at = (j - self.first.1) as usize * self.width + (i - self.first.0) as usize;
-                let r = radius * self.levels.get(at).copied().unwrap_or(0.0).sqrt();
+                let r = self.cell * self.sizes.get(at).copied().unwrap_or(0.0);
                 let dist =
                     (u - (i as f32 + 0.5) * self.cell).hypot(v - (j as f32 + 0.5) * self.cell);
                 // Dots smaller than a pixel fade out instead of leaving specks.

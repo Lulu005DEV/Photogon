@@ -1,6 +1,7 @@
 //! Image filters and the numeric kernels they share.
 
 mod apply;
+mod arrow;
 mod bare;
 pub mod blur;
 mod blur4;

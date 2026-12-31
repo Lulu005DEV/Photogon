@@ -1,20 +1,19 @@
 //! Shake Reduction (basic): takes out the blur a camera makes by moving in a
 //! straight line. One line is found for the whole picture.
 //!
-//! The length and direction come from the picture's cepstrum: a blur along a
-//! line cuts even gaps into the spectrum, which show there as a dip as far
-//! from the middle as the line is long. The picture is then sharpened by
-//! Richardson and Lucy's method.
+//! `shake_find` says which. The picture is then sharpened by Richardson and
+//! Lucy's method.
 
 use rayon::prelude::*;
 
 use super::kinds::FxKind;
+use super::shake_find::find;
 use super::spec::{Group, Param, Reach, Spec};
 use super::util::luma;
 use super::{Ctx, Values};
-use crate::filter::{Image, fourier};
+use crate::filter::Image;
 
-const LONGEST: i32 = 60;
+pub(super) const LONGEST: i32 = 60;
 
 static SHAKE: Spec = Spec::new(
     "Shake Reduction",
@@ -33,66 +32,6 @@ static SHAKE: Spec = Spec::new(
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {
     (kind == FxKind::ShakeReduction).then_some(&SHAKE)
-}
-
-/// Side of the piece of the picture the shake is looked for in.
-const SIDE: usize = 256;
-
-/// Length in pixels and direction in degrees of a straight blur, or `None` if
-/// none stands out.
-pub fn find(image: &Image) -> Option<(f32, f32)> {
-    if image.width < SIDE || image.height < SIDE {
-        return None;
-    }
-    let (left, top) = ((image.width - SIDE) / 2, (image.height - SIDE) / 2);
-    let window = |i: usize| {
-        let t = std::f32::consts::TAU * (i as f32 + 0.5) / SIDE as f32;
-        0.5 - 0.5 * t.cos()
-    };
-    let light: Vec<f32> = (0..SIDE * SIDE)
-        .map(|i| luma(image.data[(top + i / SIDE) * image.width + left + i % SIDE]))
-        .collect();
-    let mean = light.iter().sum::<f32>() / light.len() as f32;
-    let mut a: Vec<(f32, f32)> = light
-        .iter()
-        .enumerate()
-        .map(|(i, v)| ((v - mean) * window(i % SIDE) * window(i / SIDE), 0.0))
-        .collect();
-    fourier::square(&mut a, SIDE, false);
-    for v in &mut a {
-        *v = ((v.0 * v.0 + v.1 * v.1 + 1e-6).ln(), 0.0);
-    }
-    fourier::square(&mut a, SIDE, true);
-    let at = |x: i32, y: i32| {
-        let wrap = |v: i32| v.rem_euclid(SIDE as i32) as usize;
-        a[wrap(y) * SIDE + wrap(x)].0
-    };
-    // The half with y down to 0 is enough: the other mirrors it.
-    let mut found = (f32::MAX, 0, 0);
-    let (mut sum, mut squares, mut count) = (0.0f32, 0.0f32, 0.0f32);
-    for y in 0..=LONGEST {
-        for x in -LONGEST..=LONGEST {
-            let far = f64::from(x).hypot(f64::from(y));
-            if !(4.0..=f64::from(LONGEST)).contains(&far) || (y == 0 && x < 0) {
-                continue;
-            }
-            // Over a small neighborhood, so that one odd value does not win.
-            let mut v = 0.0;
-            for (dx, dy) in [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)] {
-                v += at(x + dx, y + dy);
-            }
-            let v = v / 5.0;
-            (sum, squares, count) = (sum + v, squares + v * v, count + 1.0);
-            if v < found.0 {
-                found = (v, x, y);
-            }
-        }
-    }
-    let mean = sum / count;
-    let spread = (squares / count - mean * mean).max(0.0).sqrt();
-    let (x, y) = (found.1 as f32, found.2 as f32);
-
-    (found.0 < mean - 5.0 * spread).then(|| (x.hypot(y), (-y).atan2(x).to_degrees()))
 }
 
 /// The line as whole pixels, each with its share.

@@ -162,6 +162,7 @@ fn bin(app: &mut PhotogonApp, ui: &mut Ui) {
     if let Some(drag) = dropped::<LayerDrag>(ui, &button)
         && let Some(ids) = drag.own(app)
         && let Some(tab) = app.tab_mut()
+        && tab.doc.can_do_without(ids)
     {
         tab.edit("Delete Layer", |doc| {
             ids.iter().for_each(|&id| {

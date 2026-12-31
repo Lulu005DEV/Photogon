@@ -115,7 +115,17 @@ fn selection_brush_stays_under_the_brush() {
     assert_eq!(at(20, 40), 0, "same color, but outside the brush");
 }
 
-use photogon_core::segment::{GrabCut, Hint, box_hints, grabcut, guided_filter};
+use photogon_core::segment::{GrabCut, Hint, grabcut, guided_filter};
+
+/// Outside the box is background, inside undecided.
+fn box_hints(w: usize, h: usize, (x0, y0, bw, bh): (usize, usize, usize, usize)) -> Vec<Hint> {
+    let inside = |x, y| (x0..x0 + bw).contains(&x) && (y0..y0 + bh).contains(&y);
+    let hint = |i: usize| match inside(i % w, i / w) {
+        true => Hint::Maybe,
+        false => Hint::Background,
+    };
+    (0..w * h).map(hint).collect()
+}
 
 /// A red disc on green with a little texture, so models have to generalise.
 fn red_on_green(w: usize, h: usize) -> (Image, Vec<bool>) {

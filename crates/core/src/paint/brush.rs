@@ -7,7 +7,6 @@ use super::pose::Pose;
 use super::smooth::Smooth;
 use super::tips::{Airbrush, Bristle, Erodible};
 use crate::blend::BlendMode;
-use crate::geom::IRect;
 
 /// Where paint goes. Layers have no such modes, only tools that paint.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -149,17 +148,6 @@ impl BrushSettings {
     /// Pixels between successive dabs.
     pub fn step(&self) -> f32 {
         (self.size * self.spacing).max(0.5)
-    }
-
-    /// Pixels touched by a dab of this size centred at `(x, y)`.
-    pub fn dab_rect(&self, x: f32, y: f32) -> IRect {
-        let r = self.radius() + 1.0;
-        IRect::from_corners(
-            (x - r).floor() as i32,
-            (y - r).floor() as i32,
-            (x + r).ceil() as i32,
-            (y + r).ceil() as i32,
-        )
     }
 
     /// Tip coverage (0..1) at distance `d` from the dab centre.

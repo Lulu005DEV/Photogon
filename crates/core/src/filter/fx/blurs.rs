@@ -47,6 +47,7 @@ static RADIAL: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .tip("Spin blurs around a center; Zoom streaks toward it. The center is a percentage of the filtered area.");
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {

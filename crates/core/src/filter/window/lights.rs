@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::Sheet;
 use crate::filter::Image;
+use crate::filter::arrow::{V3, dot, smooth, unit};
 use crate::filter::fx::util::{luma, map};
 use crate::geom::IRect;
 
@@ -88,22 +89,6 @@ impl Default for Lights {
             height: 0.25,
         }
     }
-}
-
-type V3 = [f32; 3];
-
-fn dot(a: V3, b: V3) -> f32 {
-    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-fn unit(a: V3) -> V3 {
-    let n = dot(a, a).sqrt().max(1e-6);
-    a.map(|c| c / n)
-}
-
-fn smooth(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 /// A light ready for use.

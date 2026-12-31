@@ -8,11 +8,10 @@ use super::{ExportFormat, IoError, resize};
 use crate::blend::{BlendMode, over};
 use crate::cms::{Intent, Profile};
 use crate::color::{Rgba8, to_f32};
-use crate::composite::{flatten_px, render_whole};
+use crate::composite::{flatten_px, render_pixels};
 use crate::doc::{Document, Layer, MAX_EDGE};
 use crate::geom::IRect;
 use crate::mode::ColorMode;
-use crate::tile::Pixels;
 
 /// Whether files of this format hold the numbers of a picture in `mode` as
 /// they are. The others hold the RGB picture it shows.
@@ -64,12 +63,7 @@ fn own(doc: &Document) -> Document {
     out.depth = doc.depth;
     out.info = doc.info.clone();
     let mut layer = Layer::raster(out.allocate_id(), "Picture");
-    layer.pixels = Pixels::new(out.store());
-    let canvas = doc.canvas();
-    for top in (0..canvas.h).step_by(512) {
-        let rect = IRect::new(0, top, canvas.w, 512.min(canvas.h - top));
-        layer.write_whole(rect, &render_whole(doc, rect));
-    }
+    layer.pixels = render_pixels(doc, doc.canvas(), out.store());
     out.insert_top(layer);
     for c in doc.channels() {
         out.add_channel(Some(c.name.clone()), c.kind, c.plane.clone());

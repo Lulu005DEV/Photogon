@@ -111,9 +111,7 @@ impl Document {
         }
         let picture = changed.as_ref().unwrap_or(picture);
         if self.speaks_like(picture) {
-            let mut out = Pixels::new(self.store());
-            out.write_inks(area, &crate::composite::render_whole(picture, area));
-            return out;
+            return crate::composite::render_pixels(picture, area, self.store());
         }
         let look = Pixels::from_rect(Depth::Float, area, &render_look(picture, area));
         self.adopt(look)

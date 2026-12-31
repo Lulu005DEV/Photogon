@@ -11,5 +11,6 @@ pub fn help_menu(app: &mut PhotogonApp, ui: &mut Ui) {
     item(app, ui, Command::ShortcutList);
     ui.separator();
     item(app, ui, Command::SaveTestReport);
+    item(app, ui, Command::CheckForUpdates);
     item(app, ui, Command::AboutPhotogon);
 }

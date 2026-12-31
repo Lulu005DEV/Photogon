@@ -1,9 +1,9 @@
 //! Finding the subject, the sky or an object in a document.
 
-use photogon_ai::click::{Click, Hint, Seen};
+use photogon_ai::click::{Click, Seen};
 use photogon_ai::picture::Area;
-use photogon_ai::{Kit, Map, Picture, Result, sky};
-use photogon_core::segment::{Image, guided_filter, take_soft_edge};
+use photogon_ai::{Kit, Map, Model, Picture, Result, sky};
+use photogon_core::segment::{Image, fit_sky, guided_filter, take_soft_edge};
 
 use super::edge;
 
@@ -51,7 +51,7 @@ pub fn sky(kit: &Kit, image: &Image) -> Result<Option<Vec<f32>>> {
     let picture = picture(image);
     let seen = model.look(&picture)?;
     let map = sky::find(&model, &seen, &picture)?;
-    Ok(map.and_then(|m| some(along_edges(image, m, 256))))
+    Ok(map.and_then(|m| some(fit_sky(image, &m.data))))
 }
 
 /// The part of the picture to look at for an object in `r` (left, top, right
@@ -69,18 +69,32 @@ fn around(r: [f32; 4], (w, h): (usize, usize)) -> Area {
     }
 }
 
-fn moved(hint: Hint, a: Area) -> Hint {
-    let (x, y) = (a.x as f32, a.y as f32);
-    match hint {
-        Hint::On(u, v) => Hint::On(u - x, v - y),
-        Hint::Off(u, v) => Hint::Off(u - x, v - y),
-        Hint::Box([l, t, r, b]) => Hint::Box([l - x, t - y, r - x, b - y]),
+/// A box round so much of the picture is one round all of it.
+const MOST: f32 = 0.7;
+
+fn share([l, t, r, b]: [f32; 4], image: &Image) -> f32 {
+    (r - l).max(0.0) * (b - t).max(0.0) / (image.w * image.h).max(1) as f32
+}
+
+/// The subject of a part of a picture, as far as it is in the box.
+fn subject_in(kit: &Kit, part: &Picture, r: [f32; 4]) -> Result<Option<Vec<f32>>> {
+    let map = kit.subject()?.find(part)?;
+    let guide = Image::new(part.w, part.h, part.rgb.clone());
+    let mut map = along_edges(&guide, map, 1024);
+    for (i, v) in map.iter_mut().enumerate() {
+        let (x, y) = ((i % part.w) as f32 + 0.5, (i / part.w) as f32 + 0.5);
+        if x < r[0] || x > r[2] || y < r[1] || y > r[3] {
+            *v = 0.0;
+        }
     }
+    Ok(some(map))
 }
 
 /// The object in a box, cut out of a closer look at that part of the
 /// picture, so small things in large photos get clean edges too. Nothing is
-/// chosen if there is nothing to be seen there.
+/// chosen if there is nothing to be seen there. A box round nearly the whole
+/// picture says little about what is meant; there the subject model knows
+/// better, if it is there.
 pub fn in_box(kit: &Kit, image: &Image, r: [f32; 4], on: Option<(f32, f32)>) -> Result<Vec<f32>> {
     let model = kit.click()?;
     let whole = picture(image);
@@ -88,11 +102,21 @@ pub fn in_box(kit: &Kit, image: &Image, r: [f32; 4], on: Option<(f32, f32)>) -> 
     let part = whole.part(area);
     drop(whole);
     let seen = model.look(&part)?;
-    let mut hints = vec![moved(Hint::Box(r), area)];
-    hints.extend(on.map(|(x, y)| moved(Hint::On(x, y), area)));
-    let map = model.find(&seen, &hints)?.map;
-    let guide = Image::new(area.w, area.h, part.rgb);
-    let close = edge::exact(&guide, &map);
+    let (x, y) = (area.x as f32, area.y as f32);
+    let near = [r[0] - x, r[1] - y, r[2] - x, r[3] - y];
+    let found = model.in_box(&seen, near, on.map(|(u, v)| (u - x, v - y)))?;
+    let vague = found.before || (on.is_none() && share(r, image) > MOST);
+    let subject = match vague && kit.store.has(Model::Subject) {
+        true => subject_in(kit, &part, near)?,
+        false => None,
+    };
+    let close = match subject {
+        Some(map) => map,
+        None => {
+            let map = found.map.resized(area.w, area.h);
+            edge::exact(&Image::new(area.w, area.h, part.rgb), &map)
+        }
+    };
     let mut out = vec![0.0; image.w * image.h];
     for (row, from) in close.chunks(area.w).enumerate() {
         let start = (area.y + row) * image.w + area.x;
@@ -162,7 +186,6 @@ mod tests {
     fn a_closer_look_stays_on_the_picture() {
         let a = around([90.0, 5.0, 130.0, 25.0], (140, 80));
         assert_eq!((a.x, a.y, a.x + a.w, a.y + a.h), (54, 0, 140, 61));
-        assert_eq!(moved(Hint::On(90.0, 5.0), a), Hint::On(36.0, 5.0));
         let a = around([500.0, 500.0, 600.0, 600.0], (140, 80));
         assert!(a.w >= 1 && a.h >= 1 && a.x + a.w <= 140 && a.y + a.h <= 80);
     }

@@ -89,6 +89,7 @@ fn moving_erasing_and_smudging_carry_the_black_along() {
     });
     alike("move selected", Depth::Eight, 0.0, |doc| {
         select(doc);
-        *doc = photogon_core::select::move_selected(doc, id(doc), 9, 4, false).unwrap();
+        let lifted = photogon_core::select::Floating::lift(doc, id(doc), false);
+        *doc = lifted.unwrap().placed(doc, (9, 4)).unwrap();
     });
 }

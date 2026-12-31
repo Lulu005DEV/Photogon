@@ -1,6 +1,7 @@
 //! The sky that shows between leaves and twigs. Select Sky takes a tree as a
 //! whole; the small bright gaps in it are the old sky.
 
+use crate::geom::beside;
 use rayon::prelude::*;
 
 use super::image::Image;
@@ -67,14 +68,7 @@ fn patch(like: &mut [f32], far: &[f32], w: usize, start: usize) -> Patch {
     like[start] = -like[start];
     while let Some(i) = stack.pop() {
         out.pixels.push(i);
-        let x = i % w;
-        let near = [
-            (x > 0).then(|| i - 1),
-            (x + 1 < w).then_some(i + 1),
-            i.checked_sub(w),
-            Some(i + w).filter(|j| *j < like.len()),
-        ];
-        for j in near.into_iter().flatten() {
+        for j in beside(i, w, like.len() / w) {
             if like[j] >= 0.5 {
                 like[j] = -like[j];
                 stack.push(j);

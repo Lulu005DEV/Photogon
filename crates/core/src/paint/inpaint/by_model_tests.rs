@@ -33,6 +33,7 @@ fn striped(w: usize, h: usize) -> Grid {
         px: (0..w * h)
             .map(|i| [if i % 2 == 0 { 0.6 } else { 0.4 }, 0.0, 0.0, 1.0])
             .collect(),
+        busy: Vec::new(),
         hole: (0..w * h).map(hole).collect(),
         barred: Vec::new(),
     }

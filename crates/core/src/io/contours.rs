@@ -1,47 +1,17 @@
 //! Contour files (`.shc`), as Adobe's published file format document has
 //! them: a list of named contours.
 
-use super::psd::for_brushes::Out;
+use super::psd::for_brushes::{Cursor, Out};
 use crate::doc::Contour;
 
 pub type Named = (String, Contour);
 
 const MARK: &[u8; 4] = b"8BFS";
 
-struct Reader<'a>(&'a [u8]);
-
-impl<'a> Reader<'a> {
-    fn take(&mut self, n: usize) -> Option<&'a [u8]> {
-        let (head, rest) = self.0.split_at_checked(n)?;
-        self.0 = rest;
-        Some(head)
-    }
-
-    fn u16(&mut self) -> Option<u16> {
-        self.take(2).map(|b| u16::from_be_bytes([b[0], b[1]]))
-    }
-
-    fn u32(&mut self) -> Option<u32> {
-        self.take(4)
-            .map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]))
-    }
-
-    fn text(&mut self) -> Option<String> {
-        let count = self.u32()? as usize;
-        let bytes = self.take(count.checked_mul(2)?)?;
-        let units: Vec<u16> = bytes
-            .chunks_exact(2)
-            .map(|b| u16::from_be_bytes([b[0], b[1]]))
-            .collect();
-        let text = String::from_utf16_lossy(&units);
-        Some(text.trim_end_matches('\0').to_owned())
-    }
-}
-
 /// Every contour of the file that can be read; `None` when it is no such
 /// file.
 pub fn read(bytes: &[u8]) -> Option<Vec<Named>> {
-    let mut r = Reader(bytes);
+    let mut r = Cursor::new(bytes);
     if r.take(4)? != MARK || r.u16()? != 1 {
         return None;
     }
@@ -54,9 +24,9 @@ pub fn read(bytes: &[u8]) -> Option<Vec<Named>> {
     Some(all)
 }
 
-fn contour(r: &mut Reader) -> Option<Named> {
+fn contour(r: &mut Cursor) -> Option<Named> {
     let version = r.u32()?;
-    let name = r.text()?;
+    let name = r.unicode()?;
     let count = usize::from(r.u16()?);
     let share = |v: u16| f32::from(v.min(255)) / 255.0;
     let mut points = Vec::with_capacity(count);

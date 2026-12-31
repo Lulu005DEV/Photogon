@@ -17,7 +17,6 @@ pub const CORNER_LARGE: u8 = 8;
 
 /// The height of rows, buttons and fields.
 pub const ROW: f32 = 20.0;
-pub const ROW_LARGE: f32 = 24.0;
 
 /// Gaps between things, across and down.
 pub const GAP: Vec2 = vec2(6.0, 4.0);

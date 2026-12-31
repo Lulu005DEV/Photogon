@@ -6,6 +6,7 @@ use super::cutout::{WORK_SIDE, finish};
 use super::grabcut::{GrabCut, Hint, grabcut_led};
 use super::image::Image;
 use super::salient::salience;
+use crate::geom::beside;
 
 /// Otsu threshold of values in `0..=max`.
 fn otsu(values: &[f32], max: f32) -> f32 {
@@ -49,14 +50,7 @@ fn largest(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
         let mut size = 0;
         while let Some(i) = stack.pop() {
             size += 1;
-            let (x, y) = (i % w, i / w);
-            let near = [
-                (x > 0).then(|| i - 1),
-                (x + 1 < w).then(|| i + 1),
-                (y > 0).then(|| i - w),
-                (y + 1 < h).then(|| i + w),
-            ];
-            for j in near.into_iter().flatten() {
+            for j in beside(i, w, h) {
                 if mask[j] && label[j] == 0 {
                     label[j] = next;
                     stack.push(j);

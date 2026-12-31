@@ -2,7 +2,9 @@
 
 #![allow(clippy::unwrap_used)]
 
+use photogon_core::adjust::{Adjustment, LevelsChannel};
 use photogon_core::composite::flatten;
+use photogon_core::doc::SmartWork;
 use photogon_core::filter::Filter;
 use photogon_core::io::psd;
 use photogon_core::{Document, IRect, Layer, LayerId, LayerKind, Plane};
@@ -95,5 +97,38 @@ fn the_layer_is_saved_with_its_filter_everywhere() {
         let far = a.iter().flatten().zip(b.iter().flatten());
         let far = far.map(|(x, y)| x.abs_diff(*y)).max().unwrap();
         assert!(far <= 1, "{by:?} {far}");
+    }
+}
+
+/// Levels and Curves hold settings for a black that only CMYK pictures have.
+#[test]
+fn levels_and_curves_on_a_smart_object_can_be_saved() {
+    let some = LevelsChannel {
+        black: 20,
+        white: 230,
+        gamma: 1.4,
+        ..LevelsChannel::default()
+    };
+    let line = || vec![(0, 0), (255, 255)];
+    for black in [false, true] {
+        let mut levels = [LevelsChannel::default(); 5];
+        let mut curves = [line(), line(), line(), line(), line()];
+        for i in [0, 2].into_iter().chain(black.then_some(4)) {
+            levels[i] = some;
+            curves[i] = vec![(0, 10), (100, 140), (255, 250)];
+        }
+        for work in [Adjustment::Levels(levels), Adjustment::Curves(curves)] {
+            let (mut doc, id) = blurred();
+            assert!(doc.add_smart_filter(id, work.clone()));
+            let (bytes, notes) = psd::to_bytes(&doc).unwrap();
+            assert!(notes.is_empty(), "{notes:?}");
+            let back = psd::from_bytes(&bytes).unwrap().doc;
+            let layer = back.layer(smart(&back)).unwrap();
+            let LayerKind::Smart(spec) = &layer.props.kind else {
+                panic!("not smart");
+            };
+            let kept = SmartWork::from(work.clone());
+            assert!(spec.filters.iter().any(|f| f.work == kept), "{work:?}");
+        }
     }
 }

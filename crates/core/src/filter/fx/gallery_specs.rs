@@ -32,6 +32,7 @@ static FIELD: Spec = Spec::new(
     ],
 )
 .reach(Reach::Fixed(200))
+.spreads()
 .basic()
 .tip("Up to four pins, each with its own blur; the blur between them is a weighted mix. Gaussian only: no bokeh, light or noise settings.");
 
@@ -49,6 +50,7 @@ static IRIS: Spec = Spec::new(
     ],
 )
 .reach(Reach::Fixed(200))
+.spreads()
 .basic()
 .tip("Sharp inside an ellipse and blurred outside it. One ellipse, Gaussian blur only.");
 
@@ -65,6 +67,7 @@ static TILT: Spec = Spec::new(
     ],
 )
 .reach(Reach::Fixed(200))
+.spreads()
 .basic()
 .tip("A sharp band across the picture that fades into blur on both sides. No distortion control.");
 
@@ -80,6 +83,7 @@ static SPIN: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .basic()
 .tip("Blurs around a center, more the farther out. One center, no strobe or flash settings.");
 
@@ -96,6 +100,7 @@ static PATH: Spec = Spec::new(
     ],
 )
 .reach(Reach::Fixed(400))
+.spreads()
 .basic()
 .tip("Blurs along one straight line, strongest on it and fading away from it. No curves, several paths or speed effects.");
 

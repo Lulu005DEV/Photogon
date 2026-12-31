@@ -2,6 +2,7 @@
 //! pictures look most alike, so they go around things rather than through
 //! them.
 
+use crate::geom::beside;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
 
@@ -88,7 +89,7 @@ fn depth(solid: &[bool], w: usize, h: usize) -> Vec<u32> {
         }
     }
     while let Some(i) = queue.pop_front() {
-        for j in around(i, w, h) {
+        for j in beside(i, w, h) {
             if out[j] == u32::MAX {
                 out[j] = out[i] + 1;
                 queue.push_back(j);
@@ -96,18 +97,6 @@ fn depth(solid: &[bool], w: usize, h: usize) -> Vec<u32> {
         }
     }
     out
-}
-
-pub(super) fn around(i: usize, w: usize, h: usize) -> impl Iterator<Item = usize> {
-    let (x, y) = (i % w, i / w);
-    [
-        (x > 0).then(|| i - 1),
-        (x + 1 < w).then(|| i + 1),
-        (y > 0).then(|| i - w),
-        (y + 1 < h).then(|| i + w),
-    ]
-    .into_iter()
-    .flatten()
 }
 
 /// The layer to use for each cell.
@@ -148,7 +137,7 @@ fn flood(out: &mut [u8], layers: &[Small], differs: &[u8], w: usize, h: usize) {
     };
     for i in 0..out.len() {
         if out[i] != NONE {
-            for j in around(i, w, h).filter(|&j| out[j] == NONE) {
+            for j in beside(i, w, h).filter(|&j| out[j] == NONE) {
                 if layers[usize::from(out[i])].solid[j] {
                     push(&mut heap, differs[j], j, out[i]);
                 }
@@ -160,7 +149,7 @@ fn flood(out: &mut [u8], layers: &[Small], differs: &[u8], w: usize, h: usize) {
             continue;
         }
         out[i] = n;
-        for j in around(i, w, h).filter(|&j| out[j] == NONE) {
+        for j in beside(i, w, h).filter(|&j| out[j] == NONE) {
             if layers[usize::from(n)].solid[j] {
                 push(&mut heap, differs[j].min(level), j, n);
             }

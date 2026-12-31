@@ -5,6 +5,7 @@ use ag_psd::descriptor::{Descriptor, DescriptorValue as V, ReferenceItem};
 use super::filter_table::letters;
 use super::filters_in::num;
 use super::settings::{number, numbers, yes};
+use super::write::filters_tone::{CMYK, RGB};
 use crate::adjust::{Adjustment, LevelsChannel};
 
 /// Which channel a curve or a set of levels is for.
@@ -18,8 +19,8 @@ fn channel(d: &Descriptor) -> Option<usize> {
     let Some(ReferenceItem::Enumerated(name)) = items.first() else {
         return None;
     };
-    let names = ["Cmps", "Rd  ", "Grn ", "Bl  "];
-    names.iter().position(|n| name.ends_with(n))
+    let known = |names: [&str; 5]| names.iter().position(|n| name.ends_with(n));
+    known(RGB).or_else(|| known(CMYK))
 }
 
 fn each(d: &Descriptor) -> impl Iterator<Item = &Descriptor> {

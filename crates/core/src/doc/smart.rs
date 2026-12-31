@@ -171,17 +171,6 @@ impl Document {
         Some(copy)
     }
 
-    /// Turns a smart object back into an ordinary layer holding its picture.
-    pub fn rasterize_smart(&mut self, id: LayerId) -> bool {
-        match self.layer_mut(id) {
-            Some(l) if matches!(l.props.kind, LayerKind::Smart(_)) => {
-                l.props.kind = LayerKind::Raster;
-                true
-            }
-            _ => false,
-        }
-    }
-
     pub fn is_smart(&self, id: LayerId) -> bool {
         self.layer(id)
             .is_some_and(|l| matches!(l.props.kind, LayerKind::Smart(_)))

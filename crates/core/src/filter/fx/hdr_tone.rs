@@ -49,13 +49,28 @@ pub(super) fn hdr(image: &Image, v: &Values) -> Vec<[f32; 4]> {
         .map(|p| (lum3(straight(*p)) * gain).max(1e-4).ln())
         .collect();
     let (w, h) = (image.width, image.height);
+    // Clear pixels have no brightness. They count as the mean of the others,
+    // or each would be a hole of the deepest black.
+    let average = |of: &[f32]| {
+        let each = of.par_iter().zip(&image.data);
+        let (sum, n) = each
+            .map(|(v, p)| (f64::from(v * p[3]), f64::from(p[3])))
+            .reduce(|| (0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1));
+        if n > 0.0 { (sum / n) as f32 } else { 0.0 }
+    };
+    let usual = average(&logs);
+    let seen = logs.par_iter().zip(&image.data);
+    let logs: Vec<f32> = seen
+        .map(|(l, p)| usual + (l - usual) * p[3].min(1.0))
+        .collect();
     let base = broad(&logs, (w, h), (v[2] / 2.0).ceil().max(1.0) as usize);
-    let mean = base.par_iter().sum::<f32>() / base.len().max(1) as f32;
+    let mean = average(&base);
     map(image, |x, y| {
         let (p, i) = (image.at(x, y), y as usize * w + x as usize);
         let c = straight(p).map(|c| c * gain);
         let (l, b) = (lum3(c).max(1e-4), base[i]);
-        let squeezed = mean + (b - mean) * (1.0 - strength) + (logs[i] - b) * detail;
+        let own = l.ln();
+        let squeezed = mean + (b - mean) * (1.0 - strength) + (own - b) * detail;
         let grey = squeezed.exp().powf(1.0 / gamma.max(0.05));
         pack(c.map(|c| grey + (c * grey / l - grey) * colour), p[3])
     })

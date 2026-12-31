@@ -125,10 +125,3 @@ pub fn quality_of(twelve: u8) -> u8 {
     const Q: [u8; 13] = [12, 20, 28, 37, 46, 55, 64, 72, 80, 87, 92, 96, 100];
     Q[usize::from(twelve.min(12))]
 }
-
-/// The step on the scale of 0 to 12 nearest to a quality from 1 to 100.
-pub fn twelve_of(quality: u8) -> u8 {
-    (0..=12)
-        .min_by_key(|&t| quality_of(t).abs_diff(quality))
-        .unwrap_or(8)
-}

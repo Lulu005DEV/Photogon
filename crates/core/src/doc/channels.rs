@@ -95,12 +95,6 @@ impl Document {
         self.channels.len() != before
     }
 
-    pub fn duplicate_channel(&mut self, id: ChannelId) -> Option<ChannelId> {
-        let c = self.channel(id)?.clone();
-        let name = format!("{} copy", c.name);
-        Some(self.add_channel(Some(name), c.kind, c.plane))
-    }
-
     /// What one of the picture's own channels shows, or with `None` how light
     /// the picture is.
     pub fn plate_plane(&self, plate: Option<Plate>) -> Plane<u8> {

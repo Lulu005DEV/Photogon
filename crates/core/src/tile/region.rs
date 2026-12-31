@@ -1,26 +1,72 @@
 //! Bulk rectangle access, copying row slices tile by tile.
 
-use super::{Plane, TILE, Texel, tiles_in};
+use rayon::prelude::*;
+
+use super::{Plane, TILE, TILE_AREA, Texel, Tile, TileCoord, tiles_in};
 use crate::geom::IRect;
+
+/// From this many pixels on the work is shared out to all processors.
+const MANY: usize = 8 * TILE_AREA;
+
+/// The rows that a tile and a buffer over `rect` have in common: where each
+/// begins in the buffer and in the tile, and how long it is.
+fn rows(coord: TileCoord, rect: IRect) -> impl Iterator<Item = (usize, usize, usize)> {
+    let tile = coord.rect();
+    let part = tile.intersect(rect);
+    (part.y..part.bottom()).map(move |y| {
+        let src = ((y - rect.y) * rect.w + part.x - rect.x) as usize;
+        let dst = ((y - tile.y) * TILE + part.x - tile.x) as usize;
+        (src, dst, part.w as usize)
+    })
+}
+
+/// Puts what `data` over `rect` has of a tile into it.
+fn lay<P: Texel>(coord: TileCoord, rect: IRect, data: &[P], tile: &mut [P]) {
+    for (src, dst, len) in rows(coord, rect) {
+        tile[dst..dst + len].copy_from_slice(&data[src..src + len]);
+    }
+}
 
 impl<P: Texel> Plane<P> {
     /// Copies `rect` into a row-major buffer of `rect.area()` pixels.
     pub fn read_rect(&self, rect: IRect) -> Vec<P> {
         let mut out = vec![self.fill; rect.area()];
+        if rect.is_empty() {
+            return out;
+        }
+        // Each piece is what one row of tiles has of it.
+        let wide = rect.w as usize;
+        let first = (TILE - rect.y.rem_euclid(TILE)).min(rect.h);
+        let (top, rest) = out.split_at_mut(first as usize * wide);
+        let below = rest.chunks_mut(TILE as usize * wide);
+        let mut y = rect.y;
+        let mut pieces: Vec<(IRect, &mut [P])> = Vec::new();
+        for piece in std::iter::once(top).chain(below) {
+            let h = (piece.len() / wide) as i32;
+            pieces.push((IRect::new(rect.x, y, rect.w, h), piece));
+            y += h;
+        }
+        if rect.area() < MANY {
+            pieces
+                .into_iter()
+                .for_each(|(r, piece)| self.copy(r, piece));
+        } else {
+            let pieces = pieces.into_par_iter();
+            pieces.for_each(|(r, piece)| self.copy(r, piece));
+        }
+        out
+    }
+
+    /// Copies what the tiles hold of `rect` into `out`.
+    fn copy(&self, rect: IRect, out: &mut [P]) {
         for coord in tiles_in(rect) {
             let Some(tile) = self.tile(coord) else {
                 continue;
             };
-            let tr = coord.rect();
-            let part = tr.intersect(rect);
-            let len = part.w as usize;
-            for y in part.y..part.bottom() {
-                let src = ((y - tr.y) * TILE + part.x - tr.x) as usize;
-                let dst = ((y - rect.y) * rect.w + part.x - rect.x) as usize;
-                out[dst..dst + len].copy_from_slice(&tile[src..src + len]);
+            for (there, here, len) in rows(coord, rect) {
+                out[there..there + len].copy_from_slice(&tile[here..here + len]);
             }
         }
-        out
     }
 
     /// Writes a row-major buffer covering `rect`. Tiles that would stay equal
@@ -29,32 +75,37 @@ impl<P: Texel> Plane<P> {
         if data.len() != rect.area() {
             return;
         }
-        let fill = self.fill;
-        for coord in tiles_in(rect) {
-            let tr = coord.rect();
-            let part = tr.intersect(rect);
-            let len = part.w as usize;
-            let row = |y: i32| {
-                let src = ((y - rect.y) * rect.w + part.x - rect.x) as usize;
-                let dst = ((y - tr.y) * TILE + part.x - tr.x) as usize;
-                (src, dst)
-            };
-            let unchanged = (part.y..part.bottom()).all(|y| {
-                let (src, dst) = row(y);
-                match self.tile(coord) {
-                    Some(t) => t[dst..dst + len] == data[src..src + len],
-                    None => data[src..src + len].iter().all(|p| *p == fill),
+        if data.len() < MANY {
+            for coord in tiles_in(rect) {
+                if self.changes(coord, rect, data) {
+                    lay(coord, rect, data, self.tile_mut(coord));
                 }
-            });
-            if unchanged {
-                continue;
             }
-            let tile = self.tile_mut(coord);
-            for y in part.y..part.bottom() {
-                let (src, dst) = row(y);
-                tile[dst..dst + len].copy_from_slice(&data[src..src + len]);
-            }
+            return;
         }
+        let coords: Vec<TileCoord> = tiles_in(rect).collect();
+        let made: Vec<(TileCoord, Tile<P>)> = coords
+            .into_par_iter()
+            .filter(|c| self.changes(*c, rect, data))
+            .map(|c| {
+                let old = self.tile(c).map(|t| t.to_vec());
+                let mut tile = old.unwrap_or_else(|| vec![self.fill; TILE_AREA]);
+                lay(c, rect, data, &mut tile);
+                (c, Tile::new(tile))
+            })
+            .collect();
+        for (coord, tile) in made {
+            self.put_tile(coord, Some(tile));
+        }
+    }
+
+    /// Whether `data` over `rect` differs from what the tile holds.
+    fn changes(&self, coord: TileCoord, rect: IRect, data: &[P]) -> bool {
+        let tile = self.tile(coord);
+        rows(coord, rect).any(|(src, dst, len)| match tile {
+            Some(t) => t[dst..dst + len] != data[src..src + len],
+            None => data[src..src + len].iter().any(|p| *p != self.fill),
+        })
     }
 
     /// Discards everything outside `keep`.

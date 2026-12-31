@@ -153,7 +153,7 @@ fn the_project_file_keeps_the_original_and_the_filters() {
 fn an_original_nothing_draws_is_not_saved() {
     let (mut doc, id) = board();
     doc.convert_to_smart(id);
-    assert!(doc.rasterize_smart(id));
+    assert!(doc.rasterize(id));
     assert_eq!(doc.unused_sources().len(), 1);
     let back = project::from_bytes(&project::to_bytes(&doc).unwrap())
         .unwrap()

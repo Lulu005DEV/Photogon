@@ -5,7 +5,8 @@ use serde::{Deserialize, Serialize};
 use super::blend_with;
 use crate::blend::{BlendMode, over};
 use crate::depth::Px;
-use crate::doc::Document;
+use crate::doc::{Document, Layer};
+use crate::geom::IRect;
 
 /// The Mode of the healing tools.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -86,4 +87,20 @@ impl<'a> Onto<'a> {
             HealMode::Replace => blend_with(old, new, amount, (BlendMode::Normal, over)),
         }
     }
+}
+
+/// Writes what of `rect` lies on the canvas, and says where that is.
+pub(super) fn put_part(layer: &mut Layer, canvas: IRect, rect: IRect, pixels: &[Px]) -> IRect {
+    let inside = rect.intersect(canvas);
+    if inside.is_empty() {
+        return IRect::EMPTY;
+    }
+    let row = |y: i32| {
+        let from = ((y - rect.y) * rect.w + inside.x - rect.x) as usize;
+        &pixels[from..from + inside.w as usize]
+    };
+    let rows = (inside.y..inside.y + inside.h).flat_map(row);
+    let rows: Vec<Px> = rows.copied().collect();
+    layer.write_painted(inside, &rows);
+    inside
 }

@@ -87,16 +87,6 @@ pub fn inks_of(press: &Press, c: Rgba8) -> [f32; 4] {
     known_inks(c).unwrap_or_else(|| press.separate(&[to_f32(c)])[0])
 }
 
-/// Lightness, a and b a color was picked as.
-pub fn known_lab(c: Rgba8) -> Option<[f32; 3]> {
-    let all = book();
-    let [l, a, b, _] = all
-        .lab
-        .get(&[c[0], c[1], c[2]])?
-        .map(|v| f32::from(v) / 65535.0);
-    Some(lab::numbers([l, a, b, 1.0]))
-}
-
 /// Tells a document what its colors may stand for.
 pub fn teach(doc: &mut Document) {
     let all = book();

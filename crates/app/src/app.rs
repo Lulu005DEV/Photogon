@@ -101,6 +101,8 @@ pub struct PhotogonApp {
     pub settings: Settings,
     /// Trained models the person downloaded.
     pub models: crate::models::Models,
+    /// Whether there is a new version, and how far it is.
+    pub updates: crate::updates::Updates,
     pub keymap: Keymap,
     pub(crate) saved_settings: String,
     /// Names this run's recovery files.
@@ -198,6 +200,7 @@ impl PhotogonApp {
             config: None,
             settings: Settings::default(),
             models: Default::default(),
+            updates: Default::default(),
             keymap: Keymap::default(),
             saved_settings: String::new(),
             session: crate::recovery::new_session(),

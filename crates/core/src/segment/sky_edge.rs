@@ -3,6 +3,7 @@
 
 use super::image::Image;
 use crate::filter::distance::distance_to;
+use crate::geom::beside;
 
 /// How far from the found sky, in pixels, a gap is still looked for.
 fn reach_for(w: usize, h: usize) -> f32 {
@@ -60,14 +61,7 @@ pub(super) fn fill_by_colour(mask: &mut [f32], image: &Image) {
     let mut taken = inside.clone();
     let mut stack: Vec<usize> = (0..w * h).filter(|&i| inside[i]).collect();
     while let Some(i) = stack.pop() {
-        let (x, y) = (i % w, i / w);
-        let around = [
-            (x > 0).then(|| i - 1),
-            (x + 1 < w).then(|| i + 1),
-            (y > 0).then(|| i - w),
-            (y + 1 < h).then(|| i + w),
-        ];
-        for j in around.into_iter().flatten() {
+        for j in beside(i, w, h) {
             if !taken[j] && thin[j] <= reach && like(j) {
                 taken[j] = true;
                 mask[j] = 1.0;

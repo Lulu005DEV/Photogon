@@ -22,6 +22,7 @@ static LENS: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .basic()
 .tip("Fixes barrel or pincushion bending, color fringes, dark corners and slight keystone with one radial model. No lens profiles are read, and nothing is chosen automatically.");
 
@@ -35,6 +36,7 @@ static WIDE: Spec = Spec::new(
     ],
 )
 .reach(Reach::Whole)
+.spreads()
 .basic()
 .tip("Turns an equidistant fisheye picture into a rectilinear one. One lens model; no constraint lines and no automatic lens detection.");
 

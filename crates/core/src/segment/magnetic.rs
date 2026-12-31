@@ -1,10 +1,9 @@
 //! Magnetic Lasso: a live-wire that follows the strongest edges between the
 //! last fastening point and the cursor (Dijkstra over an edge-cost map).
 
-use std::cmp::Reverse;
-use std::collections::BinaryHeap;
-
 use super::image::{Image, edge_strength};
+
+mod trace;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LassoSettings {
@@ -79,69 +78,6 @@ impl Lasso {
             }
         }
         best.1
-    }
-
-    /// The cheapest path along edges from `from` to `to`, both included.
-    pub fn trace(&self, from: Pt, to: Pt) -> Vec<Pt> {
-        let reach = 24 + ((from.0 - to.0).abs().max((from.1 - to.1).abs())) / 2;
-        let (x0, x1) = (from.0.min(to.0) - reach, from.0.max(to.0) + reach);
-        let (y0, y1) = (from.1.min(to.1) - reach, from.1.max(to.1) + reach);
-        let (x0, y0) = (x0.max(0), y0.max(0));
-        let (x1, y1) = (x1.min(self.w - 1), y1.min(self.h - 1));
-        let ww = (x1 - x0 + 1) as usize;
-        let local = |p: Pt| (p.1 - y0) as usize * ww + (p.0 - x0) as usize;
-        let size = ww * (y1 - y0 + 1) as usize;
-        let mut dist = vec![u32::MAX; size];
-        let mut before = vec![usize::MAX; size];
-        let mut heap = BinaryHeap::new();
-        dist[local(from)] = 0;
-        heap.push(Reverse((0u32, local(from))));
-        let goal = local(to);
-        while let Some(Reverse((d, i))) = heap.pop() {
-            if i == goal {
-                break;
-            }
-            if d > dist[i] {
-                continue;
-            }
-            let (px, py) = ((i % ww) as i32 + x0, (i / ww) as i32 + y0);
-            for (dx, dy) in [
-                (-1, -1),
-                (0, -1),
-                (1, -1),
-                (-1, 0),
-                (1, 0),
-                (-1, 1),
-                (0, 1),
-                (1, 1),
-            ] {
-                let q = (px + dx, py + dy);
-                if q.0 < x0 || q.0 > x1 || q.1 < y0 || q.1 > y1 {
-                    continue;
-                }
-                let step = 50.0 + 950.0 * (1.0 - self.strength[self.index(q)]);
-                let step = if dx != 0 && dy != 0 {
-                    step * 1.414
-                } else {
-                    step
-                };
-                let nd = d + step as u32;
-                let j = local(q);
-                if nd < dist[j] {
-                    dist[j] = nd;
-                    before[j] = i;
-                    heap.push(Reverse((nd, j)));
-                }
-            }
-        }
-        let mut out = vec![to];
-        let mut at = goal;
-        while before[at] != usize::MAX {
-            at = before[at];
-            out.push(((at % ww) as i32 + x0, (at / ww) as i32 + y0));
-        }
-        out.reverse();
-        out
     }
 }
 

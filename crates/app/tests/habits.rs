@@ -191,14 +191,16 @@ fn delete_clears_a_selection_or_else_removes_the_layer() {
     let layers = h.state().tab().unwrap().doc.layer_count();
     assert_eq!(layers, 1, "and the layer stayed");
     run_command(&mut h, Command::Deselect);
+    let count = |h: &App| h.state().tab().unwrap().doc.layer_count();
+    run_command(&mut h, Command::LayerViaCopy);
+    assert_eq!(count(&h), 2);
     key(&mut h, Modifiers::NONE, Key::Delete);
-    assert_eq!(
-        h.state().tab().unwrap().doc.layer_count(),
-        0,
-        "no selection: the layer goes"
-    );
+    assert_eq!(count(&h), 1, "no selection: the layer goes");
     run_command(&mut h, Command::Undo);
-    assert_eq!(h.state().tab().unwrap().doc.layer_count(), 1);
+    assert_eq!(count(&h), 2);
+    run_command(&mut h, Command::Redo);
+    key(&mut h, Modifiers::NONE, Key::Delete);
+    assert_eq!(count(&h), 1, "but not the last one");
 }
 
 #[test]

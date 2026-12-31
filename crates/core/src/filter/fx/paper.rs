@@ -4,6 +4,7 @@
 use rayon::prelude::*;
 
 use super::util::random;
+use crate::filter::distance::nearest;
 use crate::filter::{Image, blur};
 
 pub type Rgb = [f32; 3];
@@ -45,7 +46,7 @@ pub fn stepped(c: Rgb, levels: f32) -> Rgb {
 
 impl<'a> Work<'a> {
     pub fn new(image: &'a Image) -> Self {
-        let rgb = image
+        let mut rgb: Vec<Rgb> = image
             .data
             .par_iter()
             .map(|p| {
@@ -53,6 +54,7 @@ impl<'a> Work<'a> {
                 [p[0] / a, p[1] / a, p[2] / a]
             })
             .collect();
+        color_the_clear(&mut rgb, image);
         Self {
             image,
             w: image.width,
@@ -111,6 +113,19 @@ impl<'a> Work<'a> {
     }
 }
 
+/// Clear pixels have no color of their own. What is moved or mixed at the edge
+/// of something finds that of the nearest visible pixel there, not black.
+fn color_the_clear(rgb: &mut [Rgb], image: &Image) {
+    let seen: Vec<bool> = image.data.iter().map(|p| p[3] >= 0.004).collect();
+    if seen.iter().all(|s| *s) || !seen.contains(&true) {
+        return;
+    }
+    let near = nearest(&seen, image.width, image.height);
+    for i in (0..rgb.len()).filter(|&i| !seen[i]) {
+        rgb[i] = rgb[near[i]];
+    }
+}
+
 pub fn soft(rgb: &[Rgb], w: usize, h: usize, sigma: f32) -> Vec<Rgb> {
     if sigma < 0.2 {
         return rgb.to_vec();
@@ -163,7 +178,9 @@ pub fn daubs(rgb: &[Rgb], w: usize, h: usize, radius: usize) -> Vec<Rgb> {
             at(right, bottom),
         );
         let s: [f64; 5] = std::array::from_fn(|k| (d[k] - b[k] - c[k] + a[k]) / n);
-        let spread = s[4] - s[3] * s[3];
+        // Even patches are all as calm. What is left of the sums' rounding
+        // must not choose between them.
+        let spread = ((s[4] - s[3] * s[3]) * 1e8).round();
         Some((spread, [s[0] as f32, s[1] as f32, s[2] as f32]))
     };
     (0..w * h)

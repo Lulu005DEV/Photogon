@@ -18,7 +18,8 @@ static CRYSTALLIZE: Spec = Spec::new(
         Param::seed("Seed"),
     ],
 )
-.reach(Reach::Setting(0, 1.5));
+.reach(Reach::Setting(0, 1.5))
+.spreads();
 
 static POINTILLIZE: Spec = Spec::new(
     "Pointillize",
@@ -29,7 +30,8 @@ static POINTILLIZE: Spec = Spec::new(
         Param::seed("Seed"),
     ],
 )
-.reach(Reach::Setting(0, 1.5));
+.reach(Reach::Setting(0, 1.5))
+.spreads();
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {
     match kind {

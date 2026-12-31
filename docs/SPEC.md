@@ -466,8 +466,8 @@ selection.
 `cms::ViewAids {quick_mask, quick_look, mask_overlay, mask_alone}` (`mask_alone`
 draws nothing but one layer's mask, in greys; `quick_look` is Quick
 Mask Options: which area the colour marks, the colour and its opacity) sit in each tab's `ViewSettings`. The
-canvas cache asks `dirty_tiles_for(old, new, aids)` which tiles to redraw and the
-renderer calls `render_tiles_aids`, so the red tints never reach `flatten` or
+canvas cache asks `dirty_parts_for(old, new, aids)` which tiles to redraw and the
+renderer calls `render_parts`, so the red tints never reach `flatten` or
 any export.
 
 ### 11.5 PSD
@@ -562,7 +562,7 @@ Core:
   `toggle_clip` (releasing also releases the clipped layers above). `raise`
   steps out of a group at its end.
 - `doc/vector_mask.rs`: `LayerProps.vector_mask: Option<Box<VectorMask>>`, a path
-  in the layer's own coordinates, so it moves with the layer. `mask_coverage`
+  in the layer's own coordinates, so it moves with the layer. `mask_on`
   multiplies it with the pixel mask. Affine transforms map the path; a mesh bakes
   it into the pixel mask first (`bake_vector_mask`). Even-odd fill.
 - `doc/matting.rs`: `defringe` finds each pixel's distance from the edge and

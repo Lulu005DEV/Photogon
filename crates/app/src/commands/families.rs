@@ -195,6 +195,7 @@ macro_rules! interface_commands {
             | C::ShortcutList
             | C::ColorSettings
             | C::SaveTestReport
+            | C::CheckForUpdates
             | C::AboutPhotogon
             | C::ToolKeys
             | C::CustomizeMenus

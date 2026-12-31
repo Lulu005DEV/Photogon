@@ -3,8 +3,10 @@
 //! neighbours that match it, without stepping across a strong edge. Of that
 //! `stroke_cut` keeps the thing the stroke is on.
 
+use crate::geom::beside;
 use std::collections::VecDeque;
 
+use super::color_model::Model;
 use super::exact::exact_edge;
 use super::image::Image;
 use super::stroke_cut::under_stroke;
@@ -14,7 +16,8 @@ use crate::filter::blur;
 pub struct RegionSettings {
     /// Brush radius in pixels.
     pub radius: f32,
-    /// Largest colour distance from the stroke's average (0..1).
+    /// Largest colour distance under the brush from the colours in its middle
+    /// (0..1), by half. What the region spreads to has to be closer.
     pub tolerance: f32,
     /// Largest colour change between two touching pixels (0..1). Below this
     /// the region may follow a gradient; above it, it stops.
@@ -33,6 +36,12 @@ impl Default for RegionSettings {
         }
     }
 }
+
+/// How many colors are told apart under the stroke.
+const COLORS: usize = 5;
+/// The region spreads to what is this much closer to one of them than the
+/// tolerance asks for: with several of them there is no need to go far.
+const CLOSE: f32 = 0.2;
 
 fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
     ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)).sqrt() / 3f32.sqrt()
@@ -82,19 +91,20 @@ pub fn grow_region(image: &Image, stroke: &[(f32, f32)], settings: RegionSetting
     }
     let seeds = footprint(w, h, stroke, settings.radius);
     let core = footprint(w, h, stroke, (settings.radius * 0.4).max(1.5));
-    let (mut sum, mut n) = ([0.0f32; 3], 0.0f32);
-    for (p, _) in image.px.iter().zip(&core).filter(|(_, c)| **c) {
-        (0..3).for_each(|c| sum[c] += p[c]);
-        n += 1.0;
-    }
-    if n == 0.0 {
+    let under = image.px.iter().zip(&core).filter(|(_, c)| **c);
+    let under: Vec<[f32; 3]> = under.map(|(p, _)| *p).collect();
+    if under.is_empty() {
         return out;
     }
-    let mean = sum.map(|s| s / n);
+    let colors = Model::fit(&under, COLORS).centers();
+    let off = |p: [f32; 3]| {
+        let each = colors.iter().map(|c| distance(p, *c));
+        each.fold(f32::MAX, f32::min)
+    };
     let mut inside = vec![false; w * h];
     let mut queue = VecDeque::new();
     for (i, _) in seeds.iter().enumerate().filter(|(_, s)| **s) {
-        if distance(image.px[i], mean) <= settings.tolerance * 2.0 {
+        if core[i] || off(image.px[i]) <= settings.tolerance * 2.0 {
             inside[i] = true;
             queue.push_back(i);
         }
@@ -103,16 +113,9 @@ pub fn grow_region(image: &Image, stroke: &[(f32, f32)], settings: RegionSetting
         if settings.brush_only {
             break;
         }
-        let (x, y) = (i % w, i / w);
-        let near = [
-            (x > 0).then(|| i - 1),
-            (x + 1 < w).then(|| i + 1),
-            (y > 0).then(|| i - w),
-            (y + 1 < h).then(|| i + w),
-        ];
-        for j in near.into_iter().flatten() {
+        for j in beside(i, w, h) {
             if !inside[j]
-                && distance(image.px[j], mean) <= settings.tolerance
+                && off(image.px[j]) <= settings.tolerance * CLOSE
                 && distance(image.px[j], image.px[i]) <= settings.edge
             {
                 inside[j] = true;

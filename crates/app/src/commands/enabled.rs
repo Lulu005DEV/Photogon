@@ -189,59 +189,18 @@ impl Command {
             // A gradient still waiting on the canvas can be undone too.
             C::Undo => app.gradient.is_some() || app.tab().is_some_and(|t| t.history.can_undo()),
             C::Redo => app.tab().is_some_and(|t| t.history.can_redo()),
-            C::LinkLayers
-            | C::UnlinkLayers
-            | C::AlignLeft
-            | C::AlignHCenter
-            | C::AlignRight
-            | C::AlignTop
-            | C::AlignVCenter
-            | C::AlignBottom
-            | C::DistributeHCenters
-            | C::DistributeVCenters
-            | C::DistributeHSpacing
-            | C::DistributeVSpacing
-            | C::LockTransparency
-            | C::LockPixels
-            | C::LockPosition
-            | C::LockAll
-            | C::SelectAllLayers
-            | C::CopyLayers
-            | C::PasteLayers => arrange::enabled(self, app),
-            C::Reselect
-            | C::LayerViaCopy
-            | C::LayerViaCut
-            | C::MergeSelected
-            | C::MergeVisible
-            | C::StampVisible
-            | C::StampSelected => stack::enabled(self, app),
-            C::DuplicateLayer | C::DeleteLayer | C::RaiseLayer | C::LowerLayer => {
+            arrange_commands!() => arrange::enabled(self, app),
+            stack_commands!() => stack::enabled(self, app),
+            C::DeleteLayer => app
+                .tab()
+                .is_some_and(|t| t.doc.can_do_without(&t.targets())),
+            C::DuplicateLayer | C::RaiseLayer | C::LowerLayer => {
                 app.tab().is_some_and(|t| t.doc.active.is_some())
             }
             C::MergeDown => app.tab().is_some_and(|t| {
                 t.targets().len() > 1 || t.doc.active.and_then(|a| t.doc.below(a)).is_some()
             }),
-            C::CommandSearch
-            | C::Preferences
-            | C::NewLayerDialog
-            | C::Revert
-            | C::SaveCopy
-            | C::PlaceFile
-            | C::QuickExport
-            | C::ExportSlices
-            | C::CloseOthers
-            | C::CloseAll
-            | C::MoveTabLeft
-            | C::MoveTabRight
-            | C::NextDocument
-            | C::PreviousDocument
-            | C::NewSnapshot
-            | C::DefineBrushTip
-            | C::ImportBrushes
-            | C::ImportPresets
-            | C::ExportBrushes
-            | C::AddPattern
-            | C::NewPatternTile => extra::enabled(self, app),
+            extra_commands!() => extra::enabled(self, app),
             _ => app.tab().is_some(),
         }
     }

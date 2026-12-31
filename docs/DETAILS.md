@@ -29,19 +29,23 @@ not be, and what lies where on your computer.
     model on 14, the same on 4, and neither was good on 2.
   - *EfficientSAM* (41 MB): Object Selection, its object finder, Select Sky, the sky that Sky
     Replacement goes over, and the Sky mask in Camera Raw. In the same trial: better on 10, the same on 7, worse on 3. It does not know the word
-    sky: on 24 photos it found all 13 skies, but also took two plain backdrops for one.
-  - *LaMa* (206 MB): the Remove tool, Edit > Fill > Content-Aware, and the Content-Aware Fill window.
+    sky: on 24 photos it found all 13 skies, but also took two plain backdrops for one. A box round nearly all of
+    the picture uses BiRefNet if it is there, because it says so little about what is meant.
+  - *LaMa* (206 MB): the Remove tool, large spots of the Spot Healing Brush, Edit > Fill > Content-Aware, and the Content-Aware Fill window.
     Better on 8 of 20, the same on 7, neither good on 5. Holes that fill most of the picture come out dark or
     smeared.
   Nothing else in Photogon uses a model. None of them makes pictures from words.
 - **BASIC without those models:** Object Selection, Select Subject, Select Sky, Remove Background and
   Remove; and always Quick Selection, Selection Brush, the edges of Select and Mask, and Focus
-  Area. They go by color, edges and sharpness, so
+  Area. They go by color, edges and sharpness, and Select Sky takes any even part that hangs down from the
+  top edge for a sky, a plain wall as well. So
   they miss on hair, glass, busy backgrounds and unusual skies. The Refine
   Edge Brush and Decontaminate Colors compare each pixel with the colors on both
   sides of the edge; hair the color of what is behind it is lost.
-- **UNTESTED:** the other selection tools on real photographs (they were tried on
-  synthetic pictures and through simulated mouse input only); showing HDR on
+- **Updates: UNTESTED on a real Mac and a real Windows PC.** Looking for a new version, downloading and checking it were
+  tried with a small server, and replacing itself with a real AppImage. What a download has to be is the size and the SHA-256
+  fingerprint that GitHub gives for it. A Mac app has to be in Applications, or another folder that you may write to.
+- **UNTESTED:** showing HDR on
   an HDR display; soft proofing and the gamut
   warning as judged on a calibrated monitor (the math is tested; the screen is
   assumed to be sRGB). Nothing here could check either.
@@ -294,7 +298,7 @@ Each could not be done from where Photogon was built:
 
 ## On Windows
 
-Run `photogon_0.4.5_x64-setup.exe`. It installs for the current user only
+Run `photogon_0.4.6_x64-setup.exe`. It installs for the current user only
 (`%LOCALAPPDATA%\Photogon`, no administrator rights), adds a Start menu and a
 desktop shortcut and opens `.photogon` and `.lamina` files. The installer is not
 code-signed, so Windows SmartScreen will warn before it runs.
@@ -314,7 +318,7 @@ Windows.)
 
 ## On a Mac
 
-`photogon_0.4.5_macos.zip` holds `Photogon.app` for macOS 11 and later, on Apple
+`photogon_0.4.6_macos.zip` holds `Photogon.app` for macOS 11 and later, on Apple
 silicon and Intel. Unpack it and drag it into the Applications folder.
 
 Apple has not checked it, so the first start takes a detour: open it once, close

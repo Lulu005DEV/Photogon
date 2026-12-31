@@ -71,6 +71,11 @@ impl Model {
         Self { parts }
     }
 
+    /// The colors the clusters lie round.
+    pub(super) fn centers(&self) -> Vec<[f32; 3]> {
+        self.parts.iter().map(|p| p.0).collect()
+    }
+
     /// Negative log likelihood of colour `p`.
     pub(super) fn cost(&self, p: [f32; 3]) -> f64 {
         let total: f32 = self

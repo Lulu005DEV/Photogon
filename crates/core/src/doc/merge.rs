@@ -2,9 +2,8 @@
 
 use super::{Document, Layer, LayerId, LayerKind};
 use crate::blend::BlendMode;
-use crate::composite::render_whole;
+use crate::composite::render_pixels;
 use crate::geom::IRect;
-use crate::tile::Pixels;
 use crate::transform::shift_plane;
 
 impl Document {
@@ -45,10 +44,8 @@ impl Document {
     /// Renders `ids` into one new raster layer.
     pub(super) fn rasterised(&mut self, ids: &[LayerId], area: IRect, name: String) -> Layer {
         let isolated = self.isolate(ids);
-        let pixels = render_whole(&isolated, area);
         let mut layer = Layer::raster(self.allocate_id(), name);
-        layer.pixels = Pixels::new(self.store());
-        layer.pixels.write_inks(area, &pixels);
+        layer.pixels = render_pixels(&isolated, area, self.store());
         layer
     }
 
@@ -68,10 +65,8 @@ impl Document {
         if let Some(b) = isolated.layer_mut(below) {
             b.props.blend = BlendMode::Normal;
         }
-        let pixels = render_whole(&isolated, area);
         let mut merged = Layer::raster(self.allocate_id(), name);
-        merged.pixels = Pixels::new(self.store());
-        merged.pixels.write_inks(area, &pixels);
+        merged.pixels = render_pixels(&isolated, area, self.store());
         if mode != BlendMode::PassThrough {
             merged.props.blend = mode;
         }
@@ -96,7 +91,6 @@ impl Document {
         id
     }
 
-    /// Moves a layer and everything in it.
     /// Moves a layer and everything inside it, masks included, linked to
     /// their layers or not.
     pub fn shift_layer(&mut self, id: LayerId, dx: i32, dy: i32) {

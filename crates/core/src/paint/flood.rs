@@ -1,6 +1,7 @@
 //! The area of like colour round a point, for the Magic Wand, the Paint
 //! Bucket and the Magic Eraser.
 
+use crate::geom::beside;
 use serde::{Deserialize, Serialize};
 
 use crate::composite::render_look;
@@ -76,14 +77,7 @@ pub fn flood_mask(doc: &Document, seed: (i32, i32), settings: FloodSettings) -> 
     let mut stack = vec![start];
     mask[start] = 255;
     while let Some(i) = stack.pop() {
-        let (x, y) = (i % w, i / w);
-        let neighbours = [
-            (x > 0).then(|| i - 1),
-            (x + 1 < w).then(|| i + 1),
-            (y > 0).then(|| i - w),
-            (y + 1 < h).then(|| i + w),
-        ];
-        for n in neighbours.into_iter().flatten() {
+        for n in beside(i, w, h) {
             if mask[n] == 0 && hit(n) {
                 mask[n] = 255;
                 stack.push(n);

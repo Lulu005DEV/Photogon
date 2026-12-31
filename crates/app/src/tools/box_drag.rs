@@ -3,23 +3,14 @@
 
 use egui::{CursorIcon, Pos2, Rect, Vec2, pos2, vec2};
 
+use crate::transforming::HANDLES;
+
 /// A handle that is held: -1, 0 or 1 on each axis from the middle.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BoxDrag {
     pub hold: (f32, f32),
     start: Rect,
 }
-
-const HANDLES: [(f32, f32); 8] = [
-    (-1.0, -1.0),
-    (0.0, -1.0),
-    (1.0, -1.0),
-    (1.0, 0.0),
-    (1.0, 1.0),
-    (0.0, 1.0),
-    (-1.0, 1.0),
-    (-1.0, 0.0),
-];
 
 /// Where the handles of a box are.
 pub fn handles(r: Rect) -> [Pos2; 8] {

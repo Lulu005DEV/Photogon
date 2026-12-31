@@ -4,7 +4,7 @@
 use super::maxflow::Graph;
 
 /// How strongly neighbors of like color hold together.
-const HOLD: f64 = 12.0;
+const HOLD: f64 = 16.0;
 /// The first cut is made on a grid of at most this many cells a side.
 const COARSE: usize = 160;
 

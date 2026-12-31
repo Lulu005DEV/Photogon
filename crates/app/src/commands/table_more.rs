@@ -94,6 +94,7 @@ macro_rules! all_commands {
             EditToolbar, "Edit Toolbar…";
             ShortcutList, "Keyboard Shortcuts…", CTRL_ALT_SHIFT + K;
             SaveTestReport, "Save Test Report…";
+            CheckForUpdates, "Check for Updates…";
             AboutPhotogon, "About Photogon";
             ToolKeys, "Tool Keys…";
             CustomizeMenus, "Customize Menus…", CTRL_ALT_SHIFT + M;

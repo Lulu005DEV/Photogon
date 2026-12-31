@@ -39,40 +39,14 @@ impl PhotogonApp {
         missing: &'static str,
         edit: impl FnOnce(&mut Document) -> Option<Vec<String>> + Send + 'static,
     ) {
-        let Some(tab) = self.tab_mut() else {
-            return;
-        };
-        tab.finish_gesture();
-        typed::teach(&mut tab.doc);
-        let plate = tab.only_channel();
-        let id = tab.id;
-        let state = tab.history.state();
-        let before = tab.doc.clone();
-        self.jobs.spawn_held(ctx, label, move || {
-            let mut doc = before.clone();
-            let notes = edit(&mut doc);
-            doc.match_depth();
-            if let Some(plate) = plate {
-                doc.keep_channel(&before, plate);
+        self.edit_aside(ctx, label, edit, move |app, notes, put| {
+            let Some(notes) = notes else {
+                app.notice(format!("{label}: {missing}"));
+                return;
+            };
+            if put(app) && !notes.is_empty() {
+                app.status = format!("{label}: {}", notes.join(" "));
             }
-            Box::new(move |app: &mut PhotogonApp| {
-                let Some(tab) = app.tabs.iter_mut().find(|t| t.id == id) else {
-                    return;
-                };
-                let Some(notes) = notes else {
-                    app.notice(format!("{label}: {missing}"));
-                    return;
-                };
-                if tab.history.state() != state {
-                    app.status = format!("{label} was discarded: the document changed.");
-                } else {
-                    tab.history.commit(label, &before, &doc);
-                    tab.doc = doc;
-                    if !notes.is_empty() {
-                        app.status = format!("{label}: {}", notes.join(" "));
-                    }
-                }
-            })
         });
     }
 
@@ -84,6 +58,31 @@ impl PhotogonApp {
         ctx: &Context,
         label: &'static str,
         edit: impl FnOnce(&mut Document) -> Result<Vec<String>, String> + Send + 'static,
+    ) {
+        self.edit_aside(ctx, label, edit, move |app, result, put| match result {
+            Err(why) => app.status = format!("{label} stopped: {why}"),
+            Ok(notes) => {
+                if put(app) {
+                    app.status = if notes.is_empty() {
+                        format!("{label} finished.")
+                    } else {
+                        format!("{label}: {}", notes.join(" "))
+                    };
+                }
+            }
+        });
+    }
+
+    /// Runs `edit` on a copy of the document beside the window, and `end` when
+    /// it is through. `end` is given what came out and a way to put the copy
+    /// in the document's place as one undo step; that is false, and says so,
+    /// when the document changed in the meantime.
+    fn edit_aside<R: Send + 'static>(
+        &mut self,
+        ctx: &Context,
+        label: &'static str,
+        edit: impl FnOnce(&mut Document) -> R + Send + 'static,
+        end: impl FnOnce(&mut Self, R, &mut dyn FnMut(&mut Self) -> bool) + Send + 'static,
     ) {
         let Some(tab) = self.tab_mut() else {
             return;
@@ -101,25 +100,24 @@ impl PhotogonApp {
             if let Some(plate) = plate {
                 doc.keep_channel(&before, plate);
             }
-            Box::new(move |app: &mut PhotogonApp| {
-                let Some(tab) = app.tabs.iter_mut().find(|t| t.id == id) else {
+            Box::new(move |app: &mut Self| {
+                if !app.tabs.iter().any(|t| t.id == id) {
                     return;
-                };
-                match result {
-                    Err(why) => app.status = format!("{label} stopped: {why}"),
-                    Ok(_) if tab.history.state() != state => {
-                        app.status = format!("{label} was discarded: the document changed.");
-                    }
-                    Ok(notes) => {
-                        tab.history.commit(label, &before, &doc);
-                        tab.doc = doc;
-                        app.status = if notes.is_empty() {
-                            format!("{label} finished.")
-                        } else {
-                            format!("{label}: {}", notes.join(" "))
-                        };
-                    }
                 }
+                let mut done = Some(doc);
+                end(app, result, &mut |app| {
+                    let tab = app.tabs.iter_mut().find(|t| t.id == id);
+                    let (Some(tab), Some(doc)) = (tab, done.take()) else {
+                        return false;
+                    };
+                    if tab.history.state() != state {
+                        app.status = format!("{label} was discarded: the document changed.");
+                        return false;
+                    }
+                    tab.history.commit(label, &before, &doc);
+                    tab.doc = doc;
+                    true
+                });
             })
         });
     }

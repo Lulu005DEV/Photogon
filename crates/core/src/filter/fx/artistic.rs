@@ -1,8 +1,9 @@
 //! Filter Gallery, Artistic: the first eight.
 
+use super::cutout::cutout;
 use super::kinds::FxKind;
 use super::noisefn::value;
-use super::paper::{self, Rgb, Work, light, mix, step, stepped};
+use super::paper::{Rgb, Work, light, mix, step};
 use super::spec::{Group, Param, Reach, Spec};
 use super::util::random;
 use super::{Ctx, Values};
@@ -97,15 +98,6 @@ fn pencil(w: &Work, v: &Values) -> Vec<[f32; 4]> {
         let cover = ink * 0.7 + press * 0.7 + edges[i] * 3.0 - one.min(two) * 1.1;
         mix([gray; 3], near[i], step(0.0, 0.55, cover))
     })
-}
-
-fn cutout(w: &Work, v: &Values) -> Vec<[f32; 4]> {
-    let radius = 1 + (v[1] * 1.6) as usize + (3.0 - v[2]) as usize * 2;
-    let once = w.daubs(radius);
-    let twice = paper::daubs(&once, w.w, w.h, radius);
-    // Softened before the steps are cut, so that their edges are curves.
-    let calm = paper::soft(&twice, w.w, w.h, radius as f32 * 0.45);
-    w.done(|i| stepped(calm[i], v[0]))
 }
 
 fn film_grain(w: &Work, v: &Values) -> Vec<[f32; 4]> {

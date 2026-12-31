@@ -1,11 +1,11 @@
 //! Plain 8-bit picture files from the image crate: GIF, BMP and TGA.
 
+use image::ExtendedColorType;
 use image::codecs::bmp::BmpEncoder;
 use image::codecs::gif::GifEncoder;
-use image::codecs::tga::TgaEncoder;
-use image::{ExtendedColorType, ImageEncoder};
 
 use super::{IoError, embed::Embed, options::Options, png_out};
+use crate::color::Rgba8;
 use crate::composite::flatten;
 use crate::doc::Document;
 
@@ -80,16 +80,43 @@ pub fn bmp(doc: &Document, embed: &Embed) -> Result<Vec<u8>, IoError> {
     Ok(out)
 }
 
-/// A 32-bit TGA, run-length compressed.
+/// A 32-bit TGA, run-length compressed. No run goes past the end of its line,
+/// which strict readers insist on.
 pub fn tga(doc: &Document) -> Result<Vec<u8>, IoError> {
     check_size(doc, "TGA")?;
-    let pixels = flatten(doc);
-    let mut out = Vec::new();
-    TgaEncoder::new(&mut out).write_image(
-        pixels.as_flattened(),
-        doc.width,
-        doc.height,
-        ExtendedColorType::Rgba8,
-    )?;
+    let side = |v: u32| u16::try_from(v).unwrap_or(u16::MAX).to_le_bytes();
+    let mut out = vec![0u8; 18];
+    // Runs of true color, 32 bits of which 8 are coverage, first line on top.
+    out[2] = 10;
+    out[12..14].copy_from_slice(&side(doc.width));
+    out[14..16].copy_from_slice(&side(doc.height));
+    (out[16], out[17]) = (32, 0x28);
+    for line in flatten(doc).chunks_exact(doc.width as usize) {
+        tga_line(line, &mut out);
+    }
+    out.extend([0; 8]);
+    out.extend(b"TRUEVISION-XFILE.\0");
     Ok(out)
+}
+
+fn tga_line(line: &[Rgba8], out: &mut Vec<u8>) {
+    let turned = |p: &Rgba8| [p[2], p[1], p[0], p[3]];
+    let run = |rest: &[Rgba8]| rest.iter().take(128).take_while(|p| **p == rest[0]).count();
+    let mut at = 0;
+    while at < line.len() {
+        let same = run(&line[at..]);
+        if same > 1 {
+            out.push(127 + same as u8);
+            out.extend(turned(&line[at]));
+            at += same;
+            continue;
+        }
+        // Single pixels up to where the next run begins.
+        let from = at;
+        while at < line.len() && at - from < 128 && run(&line[at..]) == 1 {
+            at += 1;
+        }
+        out.push((at - from - 1) as u8);
+        out.extend(line[from..at].iter().flat_map(turned));
+    }
 }

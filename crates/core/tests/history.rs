@@ -91,3 +91,19 @@ fn state_ids_track_saved_position_and_limit() {
     history.redo(&mut doc);
     assert_eq!(history.state(), latest);
 }
+
+#[test]
+fn writing_the_same_again_makes_no_step() {
+    let mut doc = Document::new(600, 300, Some(WHITE));
+    let mut history = History::default();
+    paint(&mut doc, 10, 10);
+    let before = doc.clone();
+    paint(&mut doc, 10, 10);
+    assert!(!history.commit("Paint", &before, &doc));
+    // An empty tile that was written to is still empty.
+    let far = doc.active_layer_mut().unwrap();
+    far.pixels.set8(5000, 5000, [0, 0, 0, 0]);
+    assert!(!history.commit("Paint", &before, &doc));
+    paint(&mut doc, 11, 10);
+    assert!(history.commit("Paint", &before, &doc));
+}

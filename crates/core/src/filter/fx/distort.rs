@@ -17,6 +17,7 @@ static PINCH: Spec = Spec::new(
     &[Param::float("Amount %", -100.0, 100.0, 50.0)],
 )
 .reach(Reach::Whole)
+.spreads()
 .tip("Squeezes the middle toward the center; negative amounts bulge it.");
 
 static SPHERIZE: Spec = Spec::new(
@@ -27,7 +28,8 @@ static SPHERIZE: Spec = Spec::new(
         Param::choice("Mode", &["Normal", "Horizontal only", "Vertical only"], 0),
     ],
 )
-.reach(Reach::Whole);
+.reach(Reach::Whole)
+.spreads();
 
 static TWIRL: Spec = Spec::new(
     "Twirl",
@@ -35,6 +37,7 @@ static TWIRL: Spec = Spec::new(
     &[Param::float("Angle (degrees)", -999.0, 999.0, 90.0)],
 )
 .reach(Reach::Whole)
+.spreads()
 .tip("Turns the middle most and the edge of the circle not at all.");
 
 static ZIGZAG: Spec = Spec::new(
@@ -50,7 +53,8 @@ static ZIGZAG: Spec = Spec::new(
         ),
     ],
 )
-.reach(Reach::Whole);
+.reach(Reach::Whole)
+.spreads();
 
 static POLAR: Spec = Spec::new(
     "Polar Coordinates",
@@ -61,7 +65,8 @@ static POLAR: Spec = Spec::new(
         0,
     )],
 )
-.reach(Reach::Whole);
+.reach(Reach::Whole)
+.spreads();
 
 pub(super) fn spec(kind: FxKind) -> Option<&'static Spec> {
     match kind {

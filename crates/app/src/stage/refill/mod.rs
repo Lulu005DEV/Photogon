@@ -12,6 +12,7 @@ use photogon_core::paint::{FillTo, Refill, Refilled};
 use photogon_core::{Document, IRect, LayerId, Plane};
 use steps::Moment;
 
+use super::steps::Steps;
 use super::{Easel, Next, Stage, foot};
 use crate::app::PhotogonApp;
 use crate::canvas::on_screen::Colors;
@@ -68,8 +69,7 @@ pub struct Work {
     stale: bool,
     running: bool,
     note: &'static str,
-    past: Vec<Moment>,
-    ahead: Vec<Moment>,
+    steps: Steps<Moment>,
     lasso: Vec<egui::Pos2>,
     /// The edge of what is filled.
     edge: Vec<[egui::Pos2; 2]>,
@@ -119,8 +119,7 @@ pub fn begin(app: &mut PhotogonApp) {
         stale: true,
         running: false,
         note: "",
-        past: Vec::new(),
-        ahead: Vec::new(),
+        steps: Steps::new(steps::STEPS),
         lasso: Vec::new(),
         edge: Vec::new(),
         last: None,
@@ -149,7 +148,7 @@ pub(super) fn show(app: &mut PhotogonApp, ui: &mut Ui, w: &mut Work) -> Next {
     for (key, held) in std::mem::take(&mut asked.keys) {
         w.key(key, held);
     }
-    let steps = (!w.past.is_empty(), !w.ahead.is_empty());
+    let steps = w.steps.both();
     let hint = if w.note.is_empty() && w.by_model == Some(true) {
         "The model fills by what it sees around the hole."
     } else if w.note.is_empty() {

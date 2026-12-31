@@ -185,3 +185,31 @@ fn tiles_meet_without_seams_when_effects_cross_them() {
     }
     assert_eq!(whole, stitched);
 }
+
+#[test]
+fn the_valley_between_two_outer_bevels_is_as_dark_as_its_sides() {
+    // Two squares side by side, lit from above: both slopes that meet between
+    // them lie in half shadow, and so does the line where they meet.
+    let mut doc = Document::new(120, 60, Some([200, 200, 200, 255]));
+    let mut layer = Layer::raster(doc.allocate_id(), "two");
+    for y in 5..55 {
+        for x in (20..50).chain(65..95) {
+            layer.pixels.set8(x, y, [255, 0, 0, 255]);
+        }
+    }
+    layer.props.effects.bevel = Some(Bevel {
+        style: BevelStyle::Outer,
+        technique: BevelTechnique::ChiselHard,
+        size: 14.0,
+        depth: 300.0,
+        soften: 0.0,
+        angle: 90.0,
+        altitude: 30.0,
+        global_light: false,
+        ..Bevel::default()
+    });
+    doc.insert_above_active(layer);
+    let row: Vec<u8> = (52..63).map(|x| at(&doc, x, 30)[0]).collect();
+    let (least, most) = (row.iter().min().unwrap(), row.iter().max().unwrap());
+    assert!(*most < 190 && most - least < 12, "{row:?}");
+}

@@ -3,8 +3,8 @@
 
 #![allow(clippy::unwrap_used)]
 
-use photogon_core::cms::{Intent, Profile, ProofSetup, ViewSettings, ViewTransform};
-use photogon_core::composite::{flatten, render_tiles, render_tiles_view};
+use photogon_core::cms::{Intent, Profile, ProofSetup, ViewAids, ViewSettings, ViewTransform};
+use photogon_core::composite::{flatten, render_parts, render_tiles};
 use photogon_core::history::History;
 use photogon_core::{Depth, Document, LayerKind, TileCoord};
 
@@ -104,7 +104,8 @@ fn view(doc: &Document, proof: &Profile, on: bool, gamut: bool) -> ViewTransform
 }
 
 fn tile(d: &Document, v: Option<&ViewTransform>) -> [u8; 4] {
-    render_tiles_view(d, &[TileCoord::of(0, 0)], v)[0].pixels[0]
+    let first = TileCoord::of(0, 0);
+    render_parts(d, &[(first, first.rect())], v, &ViewAids::default())[0].pixels[0]
 }
 
 #[test]
@@ -141,13 +142,14 @@ fn gamut_warning_flags_colours_the_press_cannot_print() {
 
 #[test]
 fn a_wide_gamut_green_is_flagged_against_an_srgb_proof() {
-    let mut d = doc([0, 255, 0, 255]);
-    d.assign_profile(Some(&Profile::display_p3())).unwrap();
-    let v = view(&d, &Profile::srgb(), false, true);
-    let flags = v
-        .out_of_gamut(&[[0.0, 1.0, 0.0, 1.0], [0.5, 0.5, 0.5, 1.0]])
-        .unwrap();
-    assert_eq!(flags, [true, false]);
+    let marked = |color| {
+        let mut d = doc(color);
+        d.assign_profile(Some(&Profile::display_p3())).unwrap();
+        let shown = |warn| tile(&d, Some(&view(&d, &Profile::srgb(), false, warn)));
+        shown(true) != shown(false)
+    };
+    assert!(marked([0, 255, 0, 255]));
+    assert!(!marked([128, 128, 128, 255]));
 }
 
 #[test]

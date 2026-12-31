@@ -41,7 +41,8 @@ pub fn magic(app: &mut PhotogonApp, ctx: &Context, p: Pointer) {
     let seed = (p.x.floor() as i32, p.y.floor() as i32);
     let o = &app.tools.options.erasers;
     let (settings, opacity, soft) = (o.magic, o.magic_opacity, o.magic_anti_alias);
-    if app.tab().is_some_and(|t| t.mask_target().is_some()) {
+    let masked = |t: &crate::session::Tab| t.mask_target().is_some() || t.proof.aids.quick_mask;
+    if app.tab().is_some_and(masked) {
         app.notice("The Magic Eraser works on pixels, not on masks.");
         return;
     }

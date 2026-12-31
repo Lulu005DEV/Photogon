@@ -17,6 +17,7 @@ use photogon_core::doc::SmartWork;
 use photogon_core::filter::window::Large;
 use photogon_core::{Document, LayerId};
 
+use super::steps::Steps;
 use super::{Easel, Next, Stage, foot};
 use crate::app::PhotogonApp;
 use crate::theme;
@@ -36,8 +37,7 @@ pub struct Work {
     pub easel: Easel,
     pub look: Look,
     pub large: Large,
-    past: Vec<Large>,
-    ahead: Vec<Large>,
+    steps: Steps<Large>,
     pub blur: blur_pins::State,
     pub light: light_pins::State,
     /// Where the depth map or the bumps come from.
@@ -62,24 +62,15 @@ fn put(doc: &mut Document, layer: LayerId, edits: Option<usize>, work: Large) ->
 impl Work {
     /// The settings as they were can be had back.
     pub fn note_step(&mut self) {
-        if self.past.last() == Some(&self.large) {
+        if self.steps.past().last() == Some(&self.large) {
             return;
         }
-        self.ahead.clear();
-        self.past.push(self.large.clone());
-        if self.past.len() > STEPS {
-            self.past.remove(0);
-        }
+        self.steps.note(self.large.clone());
     }
 
     fn step(&mut self, back: bool) {
-        let (from, to) = if back {
-            (&mut self.past, &mut self.ahead)
-        } else {
-            (&mut self.ahead, &mut self.past)
-        };
-        if let Some(then) = from.pop() {
-            to.push(std::mem::replace(&mut self.large, then));
+        if let Some(then) = self.steps.go(back, || self.large.clone()) {
+            self.large = then;
             self.blur.pick = None;
             self.light.pick = 0;
             self.look.touch();
@@ -107,7 +98,7 @@ pub(super) fn show(app: &mut PhotogonApp, ui: &mut Ui, w: &mut Work) -> Next {
             w.look.preview = !w.look.preview;
         }
     }
-    let steps = (!w.past.is_empty(), !w.ahead.is_empty());
+    let steps = w.steps.both();
     let (name, hint) = (w.large.name(), w.hint());
     foot::show(ui, &mut w.easel, name, hint, steps, &mut asked);
     let before = w.large.clone();
@@ -130,9 +121,8 @@ pub(super) fn show(app: &mut PhotogonApp, ui: &mut Ui, w: &mut Work) -> Next {
     if w.large != before {
         // A slider that is still held makes one step of all its movement.
         let held = ctx.input(|i| i.pointer.any_down() && !i.pointer.any_pressed());
-        if !held && w.past.last() != Some(&before) {
-            w.ahead.clear();
-            w.past.push(before);
+        if !held && w.steps.past().last() != Some(&before) {
+            w.steps.note(before);
         }
         w.look.touch();
     }

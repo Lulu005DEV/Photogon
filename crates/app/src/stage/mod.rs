@@ -9,6 +9,7 @@ pub mod large;
 pub mod liquify;
 pub mod plane;
 pub mod refill;
+mod steps;
 
 pub use easel::Easel;
 

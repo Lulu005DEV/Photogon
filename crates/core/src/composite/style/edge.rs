@@ -4,6 +4,7 @@
 //! which is how Photoshop strokes it (worked out from its pictures by the
 //! psd-tools project, MIT).
 
+use crate::geom::beside;
 use rayon::prelude::*;
 
 use crate::filter::distance::distance_to;
@@ -26,14 +27,7 @@ fn hard(alpha: &[f32], w: usize, i: usize) -> bool {
     if !full(a) && !none(a) {
         return false;
     }
-    let x = i % w;
-    let around = [
-        (x > 0).then(|| i - 1),
-        (x + 1 < w).then_some(i + 1),
-        i.checked_sub(w),
-        (i + w < alpha.len()).then_some(i + w),
-    ];
-    let mut near = around.into_iter().flatten();
+    let mut near = beside(i, w, alpha.len() / w);
     near.any(|n| {
         if full(a) {
             none(alpha[n])

@@ -162,6 +162,7 @@ impl PhotogonApp {
             self.take_tiles(ctx, done);
         }
         self.tend_models(ctx);
+        self.tend_updates(ctx);
         self.conform_colours();
         self.tidy_windows();
         self.sync_caches();

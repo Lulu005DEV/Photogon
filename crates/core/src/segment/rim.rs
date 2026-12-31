@@ -1,6 +1,8 @@
 //! The rim between chosen pixels and the others. Along it a pixel can hold a
 //! little of both sides, and here it is worked out how much of each.
 
+use crate::geom::beside;
+
 /// How a pixel is mixed from the color on one side and that on the other.
 pub(crate) struct Mix {
     /// How much of it is the front, 0 to 1.
@@ -60,18 +62,6 @@ pub(crate) fn depths(on: &[bool], (w, h): (usize, usize), far: u8) -> Vec<u8> {
         front = next;
     }
     depth
-}
-
-/// The pixels left, right, above and below.
-pub(crate) fn beside(i: usize, w: usize, h: usize) -> impl Iterator<Item = usize> {
-    let (x, y) = (i % w, i / w);
-    let sides = [
-        (x > 0).then(|| i - 1),
-        (x + 1 < w).then_some(i + 1),
-        (y > 0).then(|| i - w),
-        (y + 1 < h).then_some(i + w),
-    ];
-    sides.into_iter().flatten()
 }
 
 /// The mean of the colors around `i` on the front and on the back, the nearest

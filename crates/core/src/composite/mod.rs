@@ -14,7 +14,7 @@ mod small_means;
 mod stack;
 mod style;
 
-pub use dirty::{Part, dirty_parts_for, dirty_tiles, dirty_tiles_for};
+pub use dirty::{Part, dirty_parts_for, dirty_tiles};
 pub use flat::flatten_px;
 pub use small::{Small, can_be_small};
 
@@ -27,12 +27,29 @@ use crate::doc::{Document, LayerKind};
 use crate::geom::IRect;
 use crate::mode::ColorMode;
 use crate::space::{Cmyk, Lab, Linear, Own, Rgb, Space};
-use crate::tile::{InkPx, TileCoord, tiles_in};
+use crate::tile::{InkPx, Pixels, Store, TILE, TileCoord, tiles_in};
+
+/// How high the bands are that a large area is drawn in, side by side.
+const BAND: i32 = 2 * TILE;
 
 /// Composites a canvas rectangle to straight-alpha pixels in the picture's
 /// own values. They are exactly what the layers hold, so 16-bit detail and HDR
 /// values survive.
 pub fn render_in<S: Space>(doc: &Document, own: &Own, rect: IRect) -> Vec<S::Px> {
+    if rect.h <= BAND || rect.w < TILE {
+        return render_band::<S>(doc, own, rect);
+    }
+    let mut out = vec![S::Px::default(); rect.area()];
+    let bands = out.par_chunks_mut((BAND * rect.w) as usize).enumerate();
+    bands.for_each(|(i, band)| {
+        let h = band.len() as i32 / rect.w;
+        let part = IRect::new(rect.x, rect.y + i as i32 * BAND, rect.w, h);
+        band.copy_from_slice(&render_band::<S>(doc, own, part));
+    });
+    out
+}
+
+fn render_band<S: Space>(doc: &Document, own: &Own, rect: IRect) -> Vec<S::Px> {
     let wide = rect.inflate(reach(doc));
     let mut acc = vec![S::Px::default(); wide.area()];
     let rect_of = |rect| stack::Job { doc, own, rect };
@@ -78,6 +95,28 @@ pub fn render_whole(doc: &Document, rect: IRect) -> Vec<InkPx> {
     }
     let px = render(doc, rect);
     px.iter().map(|p| [p[0], p[1], p[2], p[3], 1.0]).collect()
+}
+
+/// How wide the pieces are that `render_pixels` draws side by side: some tiles,
+/// as a large shadow or blur is worked out anew for each piece.
+const PIECE: i32 = 4 * TILE;
+
+/// The picture's own values in `area`, stored as `store` says.
+pub fn render_pixels(doc: &Document, area: IRect, store: Store) -> Pixels {
+    let from = |v: i32| (v.div_euclid(PIECE)..).map(|i| i * PIECE);
+    let tops = from(area.y).take_while(|y| *y < area.bottom());
+    let pieces: Vec<IRect> = tops
+        .flat_map(|y| {
+            let lefts = from(area.x).take_while(|x| *x < area.right());
+            lefts.map(move |x| IRect::new(x, y, PIECE, PIECE).intersect(area))
+        })
+        .collect();
+    let drawn = pieces.into_par_iter().map(|rect| {
+        let mut out = Pixels::new(store);
+        out.write_inks(rect, &render_whole(doc, rect));
+        out
+    });
+    drawn.reduce(|| Pixels::new(store), Pixels::beside)
 }
 
 /// How the picture looks: its own RGB values, or sRGB for pictures in other
@@ -126,28 +165,6 @@ pub struct RenderedTile {
 /// Renders the given tiles in parallel. Tiles outside the canvas are skipped.
 pub fn render_tiles(doc: &Document, coords: &[TileCoord]) -> Vec<RenderedTile> {
     tiles(doc, coords, None, None)
-}
-
-/// Like `render_tiles`, but as the screen should show them: colours changed
-/// for the colour profile, soft proof and gamut warning, and visible alpha
-/// and spot channels drawn over the picture. Exports use `flatten`, which no
-/// view touches.
-pub fn render_tiles_view(
-    doc: &Document,
-    coords: &[TileCoord],
-    view: Option<&ViewTransform>,
-) -> Vec<RenderedTile> {
-    tiles(doc, coords, view, Some(&ViewAids::default()))
-}
-
-/// `render_tiles_view` with the Quick Mask and mask overlays of a window.
-pub fn render_tiles_aids(
-    doc: &Document,
-    coords: &[TileCoord],
-    view: Option<&ViewTransform>,
-    aids: &ViewAids,
-) -> Vec<RenderedTile> {
-    tiles(doc, coords, view, Some(aids))
 }
 
 /// The same for parts of tiles; `rect` of each is the part inside the canvas.

@@ -6,7 +6,6 @@
 use rayon::prelude::*;
 
 use super::image::Image;
-use super::sky::find_sky;
 use super::sky_edge::{fill_by_colour, move_edge, soften};
 use super::sky_leaves::between_leaves;
 use crate::doc::{Document, Layer, LayerId, LayerKind, set_mask};
@@ -66,15 +65,6 @@ fn cover(sky: &Image, w: usize, h: usize, s: &SkySettings) -> Vec<[f32; 3]> {
         sample(sky, u - 0.5, v - 0.5).map(|c| (c * gain).clamp(0.0, 1.0))
     };
     (0..w * h).into_par_iter().map(place).collect()
-}
-
-/// Puts `sky` over the sky found in the picture, as a new layer with a mask.
-/// `None` if no sky was found.
-pub fn replace_sky(doc: &mut Document, sky: &Image, s: &SkySettings) -> Option<LayerId> {
-    let picture = Image::from_doc(doc, doc.canvas());
-    let mut found = find_sky(&picture)?;
-    refine_sky(&mut found, &picture);
-    replace_found_sky(doc, sky, s, &found)
 }
 
 /// Adds what the search for the sky leaves out: the rim along objects and the

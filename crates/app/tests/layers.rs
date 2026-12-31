@@ -140,3 +140,17 @@ fn flatten_runs_in_the_background_as_one_step() {
     ctrl(&mut h, Key::Z);
     assert_eq!(names(&h), ["Layer 1", "Background"]);
 }
+
+#[test]
+fn the_only_layer_cannot_be_deleted() {
+    let mut h = with_document(200, 100);
+    assert!(!Command::DeleteLayer.enabled(h.state()));
+    h.key_press(Key::Delete);
+    settle(&mut h);
+    assert_eq!(names(&h), ["Background"]);
+    click(&mut h, "New Layer");
+    assert!(Command::DeleteLayer.enabled(h.state()));
+    common::run_command(&mut h, Command::SelectAllLayers);
+    common::run_command(&mut h, Command::DeleteLayer);
+    assert!(!names(&h).is_empty(), "one is always left");
+}

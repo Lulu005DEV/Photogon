@@ -46,21 +46,8 @@ pub fn with_shortcut<'a>(
 
 /// A menu entry for a command, greyed out when it cannot run.
 pub fn item(app: &mut PhotogonApp, ui: &mut Ui, command: Command) {
-    if app.settings.menus.is_hidden(command) {
-        return;
-    }
     let name = app.plain_name(command.label(), crate::models::helps(command));
-    let button = with_shortcut(app, ui, Button::new(name), command);
-    let on = command.enabled(app);
-    let mut response = ui.add_enabled(on, button);
-    if !on && let Some(why) = reasons::why(command, app) {
-        response = response.on_disabled_hover_text(why);
-    }
-    if response.clicked() {
-        let ctx = ui.ctx().clone();
-        app.run(&ctx, command);
-        ui.close();
-    }
+    named(app, ui, command, name);
 }
 
 /// A command under another name than it has elsewhere.

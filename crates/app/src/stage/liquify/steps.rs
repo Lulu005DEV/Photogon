@@ -20,21 +20,12 @@ impl Work {
 
     /// Remembers the mesh as it is, before something changes it.
     pub(super) fn note(&mut self) {
-        self.ahead.clear();
-        self.past.push(self.mesh.clone());
-        if self.past.len() > STEPS {
-            self.past.remove(0);
-        }
+        self.steps.note(self.mesh.clone());
     }
 
     pub fn step(&mut self, back: bool) {
-        let (from, to) = if back {
-            (&mut self.past, &mut self.ahead)
-        } else {
-            (&mut self.ahead, &mut self.past)
-        };
-        if let Some(mesh) = from.pop() {
-            to.push(std::mem::replace(&mut self.mesh, mesh));
+        if let Some(mesh) = self.steps.go(back, || self.mesh.clone()) {
+            self.mesh = mesh;
         }
     }
 

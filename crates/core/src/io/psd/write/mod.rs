@@ -13,7 +13,7 @@ mod file;
 mod fills;
 mod filters;
 mod filters_fx;
-mod filters_tone;
+pub(super) mod filters_tone;
 mod in_tiff;
 mod inside;
 mod keep;

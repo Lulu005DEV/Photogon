@@ -14,6 +14,14 @@ use crate::tools::Options;
 pub fn general(app: &mut PhotogonApp, ctx: &Context, ui: &mut Ui) {
     ui.weak("Every change shows at once. Cancel puts everything back as it was.");
     ui.add_space(8.0);
+    switch(
+        ui,
+        &mut app.settings.updates.on,
+        "Look for new versions",
+        "Once a day, when Photogon starts, it asks GitHub for the number of the newest version. \
+         Nothing about you or your pictures is sent. Help > Check for Updates always works.",
+    );
+    ui.add_space(8.0);
     if ui.button("Reset tool settings").clicked() {
         app.tools.options = Options::default();
     }

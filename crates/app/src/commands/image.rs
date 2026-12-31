@@ -1,6 +1,7 @@
 //! Free transform, rotations, flips, sizes and rasterising.
 
 use egui::Context;
+use photogon_ai::Model;
 use photogon_core::transform::{Turn, turn_image, turn_layer};
 
 use super::Command;
@@ -35,7 +36,11 @@ impl PhotogonApp {
                 self.dialog = dialog.map(|d| Dialog::Size(Box::new(d)));
             }
             C::Upscale => self.dialog = Some(Dialog::Upscale(UpscaleDialog::default())),
-            C::SkyReplacement => self.dialog = Some(Dialog::Sky(Box::default())),
+            C::SkyReplacement => {
+                if !self.offer_model(Model::Object, Some(command)) {
+                    self.dialog = Some(Dialog::Sky(Box::default()));
+                }
+            }
             C::Rasterize => {
                 if let Some(tab) = self.tab_mut()
                     && let Some(id) = tab.doc.active

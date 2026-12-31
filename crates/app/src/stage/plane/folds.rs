@@ -149,10 +149,10 @@ pub(super) fn edit(w: &mut Work, p: &Pointer) {
         Phase::Release => {
             w.held = None;
             // A click that changed nothing is no step.
-            if w.past.last().is_some_and(|m| {
+            if w.steps.past().last().is_some_and(|m| {
                 m.planes == w.planes && m.pixels.same_as(&w.pixels) && m.area == w.marquee.area
             }) {
-                w.past.pop();
+                w.steps.forget();
             }
         }
     }

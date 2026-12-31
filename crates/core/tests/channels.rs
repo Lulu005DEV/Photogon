@@ -68,7 +68,8 @@ fn spot_channels_duplicates_and_inversion() {
     };
     let a = doc.add_channel(None, spot, Plane::new(0));
     assert_eq!(doc.channel(a).unwrap().name, "Spot 1");
-    let b = doc.duplicate_channel(a).unwrap();
+    let c = doc.channel(a).unwrap().clone();
+    let b = doc.add_channel(Some(format!("{} copy", c.name)), c.kind, c.plane);
     assert_eq!(doc.channel(b).unwrap().name, "Spot 1 copy");
     assert!(doc.invert_channel(b));
     assert_eq!((value(&doc, a, 1, 1), value(&doc, b, 1, 1)), (0, 255));
