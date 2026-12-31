@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.6 (31 December 2026)
+## 0.4.51 (31 December 2026)
 
 **Photogon tells you about new versions and updates itself.** Once a day, when it starts, it asks GitHub for the number of the newest version.
 If there is one, a small message in the corner offers it: **Update** downloads it, checks that the file is whole and the right one, and **Restart Now**

@@ -298,7 +298,7 @@ Each could not be done from where Photogon was built:
 
 ## On Windows
 
-Run `photogon_0.4.6_x64-setup.exe`. It installs for the current user only
+Run `photogon_0.4.51_x64-setup.exe`. It installs for the current user only
 (`%LOCALAPPDATA%\Photogon`, no administrator rights), adds a Start menu and a
 desktop shortcut and opens `.photogon` and `.lamina` files. The installer is not
 code-signed, so Windows SmartScreen will warn before it runs.
@@ -318,7 +318,7 @@ Windows.)
 
 ## On a Mac
 
-`photogon_0.4.6_macos.zip` holds `Photogon.app` for macOS 11 and later, on Apple
+`photogon_0.4.51_macos.zip` holds `Photogon.app` for macOS 11 and later, on Apple
 silicon and Intel. Unpack it and drag it into the Applications folder.
 
 Apple has not checked it, so the first start takes a detour: open it once, close

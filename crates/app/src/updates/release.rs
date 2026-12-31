@@ -139,6 +139,10 @@ mod tests {
     fn versions_are_compared_by_number() {
         let v = |t| Version::read(t);
         assert!(v("0.4.10") > v("v0.4.9") && v("1.0.0") > v("0.99.99"));
+        // Small steps have two digits at the end. After those comes 0.5.0:
+        // to every program 0.4.6 is older than 0.4.51.
+        assert!(v("0.4.51") > v("0.4.5") && v("0.4.52") > v("0.4.51"));
+        assert!(v("0.5.0") > v("0.4.99") && v("0.4.6") < v("0.4.51"));
         assert_eq!(v("v0.4.6"), v("0.4.6"));
         for odd in ["", "0.4", "0.4.6.1", "0.4.x", "0.5.0-beta"] {
             assert_eq!(v(odd), None, "{odd}");

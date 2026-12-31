@@ -4545,7 +4545,7 @@ dependencies = [
 
 [[package]]
 name = "photogon"
-version = "0.4.6"
+version = "0.4.51"
 dependencies = [
  "arboard",
  "eframe",
@@ -4572,7 +4572,7 @@ dependencies = [
 
 [[package]]
 name = "photogon-ai"
-version = "0.4.6"
+version = "0.4.51"
 dependencies = [
  "rayon",
  "sha2",
@@ -4584,7 +4584,7 @@ dependencies = [
 
 [[package]]
 name = "photogon-compare"
-version = "0.4.6"
+version = "0.4.51"
 dependencies = [
  "image",
  "photogon-core",
@@ -4593,7 +4593,7 @@ dependencies = [
 
 [[package]]
 name = "photogon-core"
-version = "0.4.6"
+version = "0.4.51"
 dependencies = [
  "ag-psd",
  "bytemuck",
