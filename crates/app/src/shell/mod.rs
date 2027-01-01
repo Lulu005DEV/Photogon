@@ -37,6 +37,7 @@ impl PhotogonApp {
         self.poll(&ctx);
         self.follow_recording();
         self.guard_quit(&ctx);
+        tools::caps::watch(self, &ctx);
         self.tools.listing = egui::Popup::is_any_open(&ctx);
         if !self.is_in_a_window() {
             commands::handle_shortcuts(self, &ctx);

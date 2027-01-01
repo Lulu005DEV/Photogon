@@ -15,11 +15,11 @@ computer:
 
 | Your computer | File |
 | --- | --- |
-| Windows 10 or 11 | `photogon_0.4.51_x64-setup.exe` |
-| Mac with macOS 11 or later, Apple silicon or Intel | `photogon_0.4.51_macos.zip` |
-| Ubuntu, Debian, Linux Mint, Pop!\_OS | `photogon_0.4.51_amd64.deb` |
-| Fedora, openSUSE | `photogon_0.4.51_x86_64.rpm` |
-| Arch, Manjaro and most other Linux systems | `photogon_0.4.51_x86_64.AppImage` |
+| Windows 10 or 11 | `photogon_0.4.52_x64-setup.exe` |
+| Mac with macOS 11 or later, Apple silicon or Intel | `photogon_0.4.52_macos.zip` |
+| Ubuntu, Debian, Linux Mint, Pop!\_OS | `photogon_0.4.52_amd64.deb` |
+| Fedora, openSUSE | `photogon_0.4.52_x86_64.rpm` |
+| Arch, Manjaro and most other Linux systems | `photogon_0.4.52_x86_64.AppImage` |
 
 On Windows and Linux it needs a 64-bit Intel or AMD processor.
 
@@ -31,7 +31,7 @@ you can switch it off in **Preferences > General**.
 
 ### Windows
 
-1. Open `photogon_0.4.51_x64-setup.exe`.
+1. Open `photogon_0.4.52_x64-setup.exe`.
 2. Windows may say "Windows protected your PC", because the installer is not signed. Choose **More info**, then
    **Run anyway**.
 3. Follow the steps. You do not need to be an administrator. Photogon is in the Start menu afterwards.
@@ -40,7 +40,7 @@ To remove it: **Settings > Apps**.
 
 ### Mac
 
-1. Open `photogon_0.4.51_macos.zip` and drag **Photogon** into your **Applications** folder.
+1. Open `photogon_0.4.52_macos.zip` and drag **Photogon** into your **Applications** folder.
 2. Open Photogon. The Mac says that Apple could not check it. Close that message.
 3. Go to **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**. You only do this once.
 
@@ -51,7 +51,7 @@ To remove it: drag Photogon to the Trash.
 **Ubuntu, Debian, Linux Mint, Pop!\_OS.** In the folder with the download:
 
 ```sh
-sudo apt install ./photogon_0.4.51_amd64.deb
+sudo apt install ./photogon_0.4.52_amd64.deb
 ```
 
 To remove it: `sudo apt remove photogon`
@@ -59,7 +59,7 @@ To remove it: `sudo apt remove photogon`
 **Fedora:**
 
 ```sh
-sudo dnf install ./photogon_0.4.51_x86_64.rpm
+sudo dnf install ./photogon_0.4.52_x86_64.rpm
 ```
 
 To remove it: `sudo dnf remove photogon`
@@ -67,7 +67,7 @@ To remove it: `sudo dnf remove photogon`
 **openSUSE:**
 
 ```sh
-sudo zypper install --allow-unsigned-rpm ./photogon_0.4.51_x86_64.rpm
+sudo zypper install --allow-unsigned-rpm ./photogon_0.4.52_x86_64.rpm
 ```
 
 To remove it: `sudo zypper remove photogon`
@@ -75,8 +75,8 @@ To remove it: `sudo zypper remove photogon`
 **Arch, Manjaro and all others.** The AppImage runs without installing:
 
 ```sh
-chmod +x photogon_0.4.51_x86_64.AppImage
-./photogon_0.4.51_x86_64.AppImage
+chmod +x photogon_0.4.52_x86_64.AppImage
+./photogon_0.4.52_x86_64.AppImage
 ```
 
 If it says that FUSE is missing, put `--appimage-extract-and-run` behind the second line. To remove it, delete the file.
@@ -92,7 +92,7 @@ If it says that FUSE is missing, put `--appimage-extract-and-run` behind the sec
 - **Text and shapes:** text typed on the picture, on a path or bent; pen, shapes, Free Transform with warp and puppet warp
 - **Photos:** Camera RAW, Curves, Levels, HDR and panorama merging, 8, 16 and 32 bits, CMYK and Lab, color profiles
 - **Filters:** a large set with live preview, a Filter Gallery, a Blur Gallery and Liquify
-- **Files:** PSD and PSB, PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, AVIF, OpenEXR, Radiance HDR; SVG and PDF are opened as
+- **Files:** PSD and PSB, PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, AVIF, OpenEXR, Radiance HDR, iPhone photos (HEIC; not on Windows); SVG and PDF are opened as
   pictures
 
 Finding subjects and objects works better with three models that you can download in **Preferences > Image Processing**.

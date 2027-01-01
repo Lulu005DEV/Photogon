@@ -11,6 +11,7 @@ mod error;
 pub mod export;
 mod flat;
 mod frames;
+pub mod heic;
 mod icc;
 pub mod import;
 mod jpeg_in;

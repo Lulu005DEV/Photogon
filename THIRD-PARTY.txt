@@ -145,6 +145,7 @@ Used under the Apache License 2.0 (its text follows the list)
   filtra_types 0.1.1  https://github.com/LaurenzV/filtra
   fixedbitset 0.5.9  https://github.com/petgraph/fixedbitset
   flate2 1.1.11  https://github.com/rust-lang/flate2-rs
+  fmv-macos-events 0.2.0  https://github.com/Quetzalcohuatl/fastmarkdownviewer
   font-types 0.11.3  https://github.com/googlefonts/fontations
   font-types 0.12.7  https://github.com/googlefonts/fontations
   fontique 0.13.0  https://github.com/linebender/parley

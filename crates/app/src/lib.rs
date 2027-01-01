@@ -1,6 +1,7 @@
 //! Photogon's user interface.
 
 pub mod app;
+pub mod arrivals;
 pub mod automate;
 pub mod brushes;
 mod caches;
@@ -58,6 +59,7 @@ pub use app::PhotogonApp;
 impl eframe::App for PhotogonApp {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        self.take_arrivals(&ctx);
         pen::listen(self, &ctx, frame);
         report::watch(self, &ctx, frame);
         widgets::notice(self, &ctx);
@@ -66,8 +68,8 @@ impl eframe::App for PhotogonApp {
     }
 
     /// Writes the settings one last time. The system can also end the program
-    /// without asking (Quit in the Mac's Dock): then unsaved work is put where
-    /// the next start offers it again.
+    /// without asking: then unsaved work is put where the next start offers it
+    /// again.
     fn on_exit(&mut self) {
         self.sync_settings();
         self.keep_unsaved();

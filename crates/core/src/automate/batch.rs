@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use super::{Clash, Destination, FileReport, Fonts, Job, Output, Report, Run, Target};
-use crate::io::{self, Options, export_with, extension, raw, sizes};
+use crate::io::{self, Options, export_with, extension, heic, raw, sizes};
 
 /// Files that Photogon can open, by extension.
 const OPENABLE: &[&str] = &[
@@ -16,7 +16,9 @@ const OPENABLE: &[&str] = &[
 
 pub fn openable(path: &Path) -> bool {
     let ext = extension(path);
-    OPENABLE.contains(&ext.as_str()) || raw::is_raw(&ext)
+    OPENABLE.contains(&ext.as_str())
+        || raw::is_raw(&ext)
+        || (heic::ON_THIS_SYSTEM && heic::EXTENSIONS.contains(&ext.as_str()))
 }
 
 /// How many folders deep a search for files goes.

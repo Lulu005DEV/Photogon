@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/core", "crates/ai", "crates/app", "crates/compare"]
 
 [workspace.package]
-version = "0.4.51"
+version = "0.4.52"
 edition = "2024"
 rust-version = "1.95"
 license = "GPL-3.0-only"
@@ -60,6 +60,8 @@ webp = { version = "0.3.1", default-features = false }
 winresource = "0.1"
 # The menu at the top of a Mac's screen.
 muda = { version = "0.22.3", default-features = false }
+fmv-macos-events = "=0.2.0"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["NSEvent"] }
 # The version eframe uses.
 winit = { version = "0.30.13", default-features = false }
 xcap = { version = "0.10.0", default-features = false }

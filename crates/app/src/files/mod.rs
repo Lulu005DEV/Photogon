@@ -21,6 +21,7 @@ pub use save::SaveJob;
 use std::path::{Path, PathBuf};
 
 use egui::Context;
+use photogon_core::io::{heic, raw};
 
 use crate::app::PhotogonApp;
 use crate::dialogs::{Dialog, OpenAs};
@@ -38,18 +39,25 @@ const IMAGE_FILES: &[&str] = &[
 fn open_filters() -> Vec<Filter> {
     static ALL: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| {
         let mut all = IMAGE_FILES.to_vec();
-        all.extend_from_slice(photogon_core::io::raw::EXTENSIONS);
+        all.extend_from_slice(raw::EXTENSIONS);
+        if heic::ON_THIS_SYSTEM {
+            all.extend_from_slice(heic::EXTENSIONS);
+        }
         all
     });
-    vec![
+    let mut list: Vec<Filter> = vec![
         ("All supported", &ALL),
         ("Photogon project", &["photogon", "lamina"]),
         ("Photoshop", &["psd", "psb"]),
         ("SVG", &["svg", "svgz"]),
         ("PDF (basic)", &["pdf"]),
-        ("Camera RAW (basic)", photogon_core::io::raw::EXTENSIONS),
+        ("Camera RAW (basic)", raw::EXTENSIONS),
         ("AVIF (untested)", &["avif"]),
-    ]
+    ];
+    if heic::ON_THIS_SYSTEM {
+        list.push(("iPhone photo (HEIC)", heic::EXTENSIONS));
+    }
+    list
 }
 
 /// The platform's file dialogs; tests substitute their own.

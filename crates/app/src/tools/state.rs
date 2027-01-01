@@ -128,6 +128,8 @@ pub struct Tools {
     pub handed_back: Option<super::Pointer>,
     /// A tool in use for as long as its letter is down.
     pub spring: Option<super::more_keys::Spring>,
+    /// Caps Lock is on, as far as Photogon knows.
+    pub caps: bool,
     /// The number key pressed last, for a second digit right after it.
     pub digit: Option<super::habits::Digit>,
 }
@@ -197,6 +199,7 @@ impl Default for Tools {
             last_in_group: std::collections::HashMap::new(),
             handed_back: None,
             spring: None,
+            caps: false,
             digit: None,
         }
     }

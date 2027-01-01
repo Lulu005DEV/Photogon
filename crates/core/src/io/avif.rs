@@ -1,6 +1,6 @@
 //! AVIF import (UNTESTED on Windows and on real-world files), through
-//! `heifer`, a pure-Rust reader. Only the AV1 half of that crate is built, so
-//! HEIC (HEVC) files are not opened. The picture is converted to sRGB from the
+//! `heifer`, a pure-Rust reader. Only the AV1 half of that crate is built; for
+//! HEIC (HEVC) files see `heic`. The picture is converted to sRGB from the
 //! file's own colour description; HDR files are tone-mapped for the screen.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};

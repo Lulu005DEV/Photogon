@@ -36,6 +36,11 @@ octotablet.workspace = true
 
 # The menu at the top of the screen, whose Quit has to ask about unsaved work.
 [target.'cfg(target_os = "macos")'.dependencies]
+# Files opened from the Finder and Quit in the Dock: the window library passes
+# on neither. Read line by line at this version, so it stays at this version.
+fmv-macos-events.workspace = true
+# Only to ask whether Caps Lock is on.
+objc2-app-kit.workspace = true
 muda.workspace = true
 winit.workspace = true
 

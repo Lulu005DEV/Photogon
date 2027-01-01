@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 
 use egui::Context;
-use photogon_core::io::ImportOptions;
+use photogon_core::io::{ImportOptions, heic};
 
 use super::{Outcome, frame};
 use crate::app::PhotogonApp;
@@ -13,7 +13,14 @@ use crate::widgets::ComboBox;
 
 /// The kinds to choose from, by an ending that stands for each.
 const KINDS: [(&str, &str); 8] = [
-    ("picture", "JPEG, PNG, TIFF, GIF, WebP, BMP, HDR, EXR"),
+    (
+        "picture",
+        if heic::ON_THIS_SYSTEM {
+            "JPEG, PNG, TIFF, GIF, WebP, BMP, HDR, EXR, HEIC"
+        } else {
+            "JPEG, PNG, TIFF, GIF, WebP, BMP, HDR, EXR"
+        },
+    ),
     ("psd", "Photoshop"),
     ("photogon", "Photogon project"),
     ("pdf", "PDF (basic)"),

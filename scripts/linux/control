@@ -8,6 +8,7 @@ Homepage: https://github.com/Lulu005DEV/Photogon
 Installed-Size: @SIZE@
 Depends: libc6 (>= 2.28), libgcc-s1 | libgcc1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libegl1
 Recommends: libvulkan1, mesa-vulkan-drivers, xdg-desktop-portal, curl
+Suggests: libheif-examples
 Description: image editor with layers, masks and adjustments
  Photogon is a free image editor with layers, masks, adjustment layers, layer
  styles, smart objects, brushes, text and shapes. It opens and saves PSD files,

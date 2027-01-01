@@ -17,7 +17,7 @@ use crate::tools::{self, Tool};
 const LEAST_RADIUS: f32 = 2.5;
 
 /// Black under white, so the cursor shows on light and dark pictures.
-fn outlined(painter: &Painter, f: impl Fn(&Painter, Stroke)) {
+pub(super) fn outlined(painter: &Painter, f: impl Fn(&Painter, Stroke)) {
     f(painter, Stroke::new(2.5, Color32::from_black_alpha(190)));
     f(painter, Stroke::new(1.0, Color32::WHITE));
 }
@@ -197,7 +197,14 @@ pub fn draw(app: &PhotogonApp, ui: &Ui, painter: &Painter, view: View, hovered: 
         _ => tool.icon(),
     };
     let prefs = &app.settings.view;
-    match (app.tools.brush_at(view.scale()), prefs.paint_cursor) {
+    // Caps Lock gives the other one.
+    let caps = app.tools.caps;
+    let painting = match prefs.paint_cursor {
+        PaintCursor::Precise if caps => PaintCursor::BrushTip,
+        _ if caps => PaintCursor::Precise,
+        chosen => chosen,
+    };
+    match (app.tools.brush_at(view.scale()), painting) {
         (Some(b), PaintCursor::BrushTip) => {
             let radius = (b.size * view.scale() / 2.0).max(LEAST_RADIUS);
             if b.tip == TipKind::Square {
@@ -216,7 +223,7 @@ pub fn draw(app: &PhotogonApp, ui: &Ui, painter: &Painter, view: View, hovered: 
             let bare = if brush.is_some() {
                 painting == PaintCursor::Precise
             } else {
-                prefs.precise_cursor
+                prefs.precise_cursor != caps
             };
             if !bare {
                 chip(painter, at, 0, icon);

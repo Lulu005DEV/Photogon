@@ -147,8 +147,8 @@ not be, and what lies where on your computer.
   Warp and Puppet Warp turn text and shape layers into pixels (Free Transform does not);
   a smart object stays one, whatever is done to it. Blur, Sharpen and Smudge are on `N`;
   `R` is Rotate View.
-- **Keys that are not there:** Caps Lock for the precise cursor, H held down for the bird's-eye view, and Enter to go to the first field of
-  the options bar.
+- **A key that is not there:** Enter to go to the first field of the options bar.
+- **Caps Lock** pressed while another program is in front is noticed on Windows and Linux with the next letter you type, not before.
 - **BASIC:** the workspace. Smart Guides (edge and center lines while
   moving layers; no spacing readout); a second pane
   or a new window on a picture (zoom and pan only, no drawing, apart from a tab
@@ -255,6 +255,19 @@ Not opened: Sigma's X3F files, Canon PowerShot Pro70, Samsung Galaxy NX, Panason
 open but were not tried. Each result was compared by eye with what LibRaw makes of the same file, not
 with Adobe's or the camera maker's; the colors differ from those.
 
+## iPhone photos
+
+HEIC photos open on a Mac, which has a reader for them: Photogon asks its program `sips` for an ordinary picture, and
+opens that. On Linux it asks the tool of libheif (`heif-dec` or `heif-convert`); the package is called `libheif-examples` on
+Ubuntu and Debian, `libheif-tools` on Fedora and `libheif` on Arch. On Windows Photogon says what to do instead.
+
+- The photo is copied to the system's folder for temporary files for that moment, and removed again. Nothing is sent anywhere.
+- It opens the right way up and keeps its color profile and what the camera noted (File > File Info). The extra brightness for HDR displays and the moving part of a Live Photo
+  are left out.
+- A HEIC photo that is called `.jpg` by mistake opens as well.
+- It is not written: Save asks for another kind of file.
+- **UNTESTED on a real Mac.** Tried on Linux with the real tool, and with a stand-in for the one of the Mac.
+
 ## Not planned
 
 These are not in Photogon, and there are no buttons, menus or stubs for them.
@@ -281,8 +294,8 @@ Each could not be done from where Photogon was built:
   the Plugins menu and a marketplace.** They need Adobe's licensed SDK, loading
   other programs' native code (which would break Photogon's no-`unsafe` rule) and
   Photoshop's own scripting engine. Photogon has its own Actions and Rhai scripts.
-- **Opening HEIC photos.** It needs an HEVC decoder; there is no pure-Rust one,
-  and HEVC carries patent licences.
+- **A HEIC reader of its own, and so iPhone photos on Windows.** HEVC, which HEIC photos are packed
+  with, carries patent licences. On a Mac and on Linux Photogon asks the system (see "iPhone photos").
 - **Opening Illustrator (`.ai`) and EPS files.** AI files hold Adobe-private data
   and EPS needs a PostScript interpreter.
 - **Printing.** It needs Win32 print calls (unsafe code) and a real printer to
@@ -298,7 +311,7 @@ Each could not be done from where Photogon was built:
 
 ## On Windows
 
-Run `photogon_0.4.51_x64-setup.exe`. It installs for the current user only
+Run `photogon_0.4.52_x64-setup.exe`. It installs for the current user only
 (`%LOCALAPPDATA%\Photogon`, no administrator rights), adds a Start menu and a
 desktop shortcut and opens `.photogon` and `.lamina` files. The installer is not
 code-signed, so Windows SmartScreen will warn before it runs.
@@ -318,7 +331,7 @@ Windows.)
 
 ## On a Mac
 
-`photogon_0.4.51_macos.zip` holds `Photogon.app` for macOS 11 and later, on Apple
+`photogon_0.4.52_macos.zip` holds `Photogon.app` for macOS 11 and later, on Apple
 silicon and Intel. Unpack it and drag it into the Applications folder.
 
 Apple has not checked it, so the first start takes a detour: open it once, close
@@ -329,10 +342,11 @@ choose **Open Anyway**.
   hints. Ctrl+Tab goes to the next document.
 - Photogon's menus are in its window. The menu at the top of the screen has only
   Services and Quit.
-- Quit asks about unsaved work. Quit in the Dock's menu cannot ask: unsaved
-  documents are offered again at the next start.
-- A file opens with File > Open or when it is dragged into the window.
-  Double-clicking one in the Finder does not reach Photogon.
+- Quit asks about unsaved work, in the Dock's menu as well.
+- Double-clicking a `.photogon` file in the Finder opens it. Pictures, PSD files and camera raw photos keep the program they
+  have: right-click one and choose **Open With > Photogon**, or drop it on Photogon in the Dock. To have all files of a kind open in
+  Photogon, select one, press Cmd+I, choose Photogon under "Open with" and press **Change All**.
+  **UNTESTED:** this was built without a Mac.
 - Settings are in `~/Library/Application Support/Photogon`. To remove
   Photogon, put the app and that folder in the Trash.
 

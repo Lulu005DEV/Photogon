@@ -1,13 +1,17 @@
-//! What only a Mac needs: the menu at the top of the screen. UNTESTED: no Mac
-//! has been near this code.
+//! What only a Mac needs: the menu at the top of the screen, and hearing from
+//! the Finder and the Dock. UNTESTED: no Mac has been near this code.
 
 use std::sync::Arc;
 
 use eframe::NativeOptions;
 use egui::{Context, ViewportCommand};
+use fmv_macos_events::{Event, Inbox, Registration};
 use muda::accelerator::{Accelerator, Code, Modifiers};
 use muda::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu};
+use objc2_app_kit::{NSEvent, NSEventModifierFlags};
 use winit::platform::macos::EventLoopBuilderExtMacOS;
+
+use crate::arrivals::{Arrival, Source};
 
 const QUIT: &str = "quit";
 
@@ -49,4 +53,47 @@ pub fn put_up_menu(ctx: &Context) -> Result<(), muda::Error> {
         }
     })));
     Ok(())
+}
+
+/// Hears of the files that the Finder wants opened and of Quit in the Dock's
+/// menu. To be kept until the program ends, and made before its window: the
+/// file that started Photogon comes very early.
+pub struct Ear {
+    _kept: Registration,
+    pub heard: Heard,
+}
+
+/// What came so far.
+#[derive(Clone)]
+pub struct Heard(Inbox);
+
+impl Ear {
+    pub fn open() -> Self {
+        let (kept, inbox) = Registration::install();
+        Self {
+            _kept: kept,
+            heard: Heard(inbox),
+        }
+    }
+}
+
+impl Heard {
+    /// For the program to ask in every frame. Something new wakes it.
+    pub fn source(self, ctx: &Context) -> Source {
+        let ctx = ctx.clone();
+        self.0.set_wake(move || ctx.request_repaint());
+        Box::new(move || {
+            let heard = self.0.drain().into_iter().filter_map(|event| match event {
+                Event::Open(paths) => Some(Arrival::Open(paths)),
+                Event::Quit => Some(Arrival::Quit),
+                _ => None,
+            });
+            heard.collect()
+        })
+    }
+}
+
+/// Whether Caps Lock is on. The window library does not tell on a Mac.
+pub fn caps_lock() -> bool {
+    NSEvent::modifierFlags_class().contains(NSEventModifierFlags::CapsLock)
 }

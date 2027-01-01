@@ -1938,6 +1938,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
+name = "fmv-macos-events"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8386efe5eb0d78f7e11475fb41c683b3f38dc367d2e104097f18c7c9dec553b2"
+dependencies = [
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
 name = "foldhash"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4545,17 +4556,19 @@ dependencies = [
 
 [[package]]
 name = "photogon"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "arboard",
  "eframe",
  "egui",
  "egui_kittest",
  "env_logger",
+ "fmv-macos-events",
  "image",
  "kurbo",
  "log",
  "muda",
+ "objc2-app-kit 0.3.2",
  "octotablet",
  "photogon-ai",
  "photogon-core",
@@ -4572,7 +4585,7 @@ dependencies = [
 
 [[package]]
 name = "photogon-ai"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "rayon",
  "sha2",
@@ -4584,7 +4597,7 @@ dependencies = [
 
 [[package]]
 name = "photogon-compare"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "image",
  "photogon-core",
@@ -4593,7 +4606,7 @@ dependencies = [
 
 [[package]]
 name = "photogon-core"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "ag-psd",
  "bytemuck",

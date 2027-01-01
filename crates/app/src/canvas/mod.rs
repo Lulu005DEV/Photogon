@@ -1,6 +1,7 @@
 //! The document view: textures, navigation and pointer input.
 
 pub mod ants;
+mod birds_eye;
 pub mod cache;
 mod cache_ask;
 mod cache_draw;
@@ -97,7 +98,12 @@ pub fn show(app: &mut PhotogonApp, ui: &mut Ui) {
         t if t.moves_view() || comparing.is_none_or(|c| c.tab != tab.id) => t,
         _ => tools::Tool::Hand,
     };
-    navigate::apply(ui, &response, &mut tab.view, tool, size, prefs, free);
+    let gliding = app.settings.view.animated_zoom;
+    let from_above = (tool == tools::Tool::Hand || tab.view.birds_eye.is_some())
+        && birds_eye::input(ui, &response, &mut tab.view, size, gliding);
+    if !from_above {
+        navigate::apply(ui, &response, &mut tab.view, tool, size, prefs, free);
+    }
     let view = tab.view;
     let tab_id = tab.id;
     let comparing = compare::input(
@@ -137,6 +143,7 @@ pub fn show(app: &mut PhotogonApp, ui: &mut Ui) {
     if !masking && app.settings.guides.shows(|s| s.selection_edges) {
         tab.ants.draw(&painter, view);
     }
+    birds_eye::draw(ui, &painter, view);
     extras::draw(app, &painter, view);
     guide_lines::draw(app, &painter, view);
     app.draw_finder(&painter, view);

@@ -21,6 +21,8 @@ Preferences > Keyboard Shortcuts.
 | \\ | Show the active layer's mask as a red overlay; held down with an adjustment in Properties: how it was before |
 | H Z | Hand, zoom (hold Space to pan; Ctrl+Space+click zooms in, Alt+Space+click out) |
 | Space while drawing | Moves the marquee, shape or crop box being drawn |
+| H held down, press on the picture | The whole picture and a frame: move the frame, let go, and that part is shown at the zoom from before |
+| Caps Lock | A crosshair instead of the brush ring or the tool's icon (with Precise chosen in Preferences, the other way round) |
 | [ ] | Brush size: 1 px steps under 10, then 10, 25, 50 and 100 |
 | Right-click | With a painting or retouching tool: the brush picker |
 | Alt+right-drag | Brush size (left and right) and hardness (up and down) |

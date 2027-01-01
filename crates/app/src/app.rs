@@ -69,6 +69,8 @@ pub struct PhotogonApp {
     pub style_clip: Option<photogon_core::doc::LayerEffects>,
     pub picker: Box<dyn FilePicker>,
     pub(crate) pen: crate::pen::PenLink,
+    /// Files opened and Quit chosen outside the window, on a Mac.
+    pub arrivals: Option<crate::arrivals::Source>,
     pub status: String,
     /// What a test report will tell.
     pub report: crate::report::Watch,
@@ -178,6 +180,7 @@ impl PhotogonApp {
             profile_queue: Vec::new(),
             picker: Box::new(NativePicker),
             pen: crate::pen::PenLink::default(),
+            arrivals: None,
             clipboard: None,
             layer_clip: None,
             style_clip: None,

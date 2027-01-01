@@ -10,7 +10,7 @@ use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
 
 use super::frames::{self, Animation};
 use super::layered;
-use super::{IoError, Loaded, decode, jpeg_in, meta, tiff_in};
+use super::{IoError, Loaded, decode, heic, jpeg_in, meta, tiff_in};
 use crate::depth::Depth;
 use crate::doc::{DEFAULT_DPI, DocInfo, MAX_EDGE};
 
@@ -21,6 +21,10 @@ pub fn image_file(path: &Path) -> Result<Loaded, IoError> {
 /// A picture file held in memory; `path` gives its name and, for a format
 /// that cannot be told from its bytes, its kind.
 pub fn image_bytes(mut bytes: Vec<u8>, path: &Path) -> Result<Loaded, IoError> {
+    // Such a photo may well be called .jpg after a detour.
+    if heic::is_heic(&bytes) {
+        return heic::open(&bytes, path);
+    }
     if let Some(loaded) = tiff_in::open(&mut bytes) {
         return Ok(loaded);
     }

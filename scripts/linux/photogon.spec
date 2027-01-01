@@ -17,6 +17,7 @@ Requires:       libEGL.so.1()(64bit)
 Recommends:     libvulkan.so.1()(64bit)
 Recommends:     xdg-desktop-portal
 Recommends:     curl
+Suggests:       libheif-tools
 
 %define _build_id_links none
 %define __strip /bin/true

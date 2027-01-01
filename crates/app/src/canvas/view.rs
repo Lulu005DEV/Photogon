@@ -39,6 +39,8 @@ pub struct View {
     pub angle: f32,
     /// A zoom on its way.
     pub glide: Option<Glide>,
+    /// The zoom to go back to after the bird's-eye view, while that is shown.
+    pub birds_eye: Option<f32>,
 }
 
 impl View {
@@ -56,6 +58,7 @@ impl View {
             tiled: false,
             angle: 0.0,
             glide: None,
+            birds_eye: None,
         }
     }
 

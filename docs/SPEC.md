@@ -1874,3 +1874,11 @@ What each item came to, with grades and sources: PROGRESS.md, "0.3 Phase 12"; th
   color on the line between the mean colors on both sides (`rim`). `segment::exact_object` leads there from a rough map. `select::apart` uses the same mix to split
   the pixels a selection cuts through, before anything is lifted, cleared or filled.
 - **Jobs:** `crates/app/tests/jobs_ui.rs` follows ten published tutorials through the menus.
+- **HEIC** (0.4.52): `io/heic.rs` tells a photo by its first bytes and has a program of the system turn it into TIFF or PNG (`sips` on a Mac, the tool of
+  libheif on Linux), in a folder that is removed at once. `import::image_bytes` is the one place that calls it, so every way of opening a picture has it.
+  The HEVC half of `heifer` stays out of the build because of the patents.
+- **From outside** (0.4.52): `arrivals.rs` takes files and Quit that come while the program runs. On a Mac they come from `mac.rs`, through
+  `fmv-macos-events` 0.2.0 (MIT or Apache-2.0), which hears the Apple events for opening and quitting without touching the delegate of `winit`. Its calls are not
+  safe Rust, which is why they are in a crate; it was read in full, and the version is fixed for that reason. `scripts/mac/bundle.py` names the kinds of files.
+- **Held keys** (0.4.52): `canvas/birds_eye.rs` (H) and `tools/caps.rs` (Caps Lock; asked from `NSEvent` on a Mac, elsewhere counted from
+  the key and put right by typed letters).

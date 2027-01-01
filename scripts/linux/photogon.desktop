@@ -8,5 +8,5 @@ Icon=photogon
 Terminal=false
 Categories=Graphics;2DGraphics;RasterGraphics;Photography;
 Keywords=photo;picture;image;layers;paint;retouch;psd;raw;
-MimeType=application/x-photogon;image/vnd.adobe.photoshop;image/png;image/jpeg;image/webp;image/tiff;image/bmp;image/gif;image/avif;image/x-tga;image/x-exr;image/vnd.radiance;
+MimeType=application/x-photogon;image/vnd.adobe.photoshop;image/png;image/jpeg;image/webp;image/tiff;image/bmp;image/gif;image/avif;image/heif;image/heic;image/x-tga;image/x-exr;image/vnd.radiance;
 StartupWMClass=photogon

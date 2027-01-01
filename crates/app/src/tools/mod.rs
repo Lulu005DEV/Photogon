@@ -12,6 +12,7 @@ mod box_drag;
 mod box_view;
 pub mod brush_drag;
 pub mod brush_picker;
+pub mod caps;
 mod carry;
 mod carry_view;
 pub mod crop;

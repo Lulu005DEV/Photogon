@@ -71,6 +71,10 @@ fn main() -> ExitCode {
     };
     #[cfg(target_os = "macos")]
     photogon::mac::without_ready_made_menu(&mut options);
+    #[cfg(target_os = "macos")]
+    let ear = photogon::mac::Ear::open();
+    #[cfg(target_os = "macos")]
+    let heard = ear.heard.clone();
     let passed = Arc::new(AtomicBool::new(false));
     let report = passed.clone();
     let result = eframe::run_native(
@@ -82,6 +86,10 @@ fn main() -> ExitCode {
                 log::warn!("no menu at the top of the screen: {e}");
             }
             let mut app = PhotogonApp::new(&cc.egui_ctx);
+            #[cfg(target_os = "macos")]
+            {
+                app.arrivals = Some(heard.source(&cc.egui_ctx));
+            }
             if speed {
                 return Ok(Box::new(SpeedTest::new(app, args, began)));
             }
@@ -102,6 +110,8 @@ fn main() -> ExitCode {
             }))
         }),
     );
+    #[cfg(target_os = "macos")]
+    drop(ear);
     match result {
         Err(e) => {
             log::error!("could not start: {e}");

@@ -91,8 +91,9 @@ pub fn give_back(app: &mut PhotogonApp, ctx: &Context) {
         return;
     }
     let (down, now) = ctx.input(|i| (i.key_down(spring.key), i.time));
-    spring.used |= down && app.tools.pressed;
-    if down || app.tools.pressed {
+    let from_above = app.tab().is_some_and(|t| t.view.birds_eye.is_some());
+    spring.used |= from_above || (down && app.tools.pressed);
+    if down || app.tools.pressed || from_above {
         app.tools.spring = Some(spring);
     } else if spring.used || now - spring.since > LENT {
         app.tools.select(spring.back);

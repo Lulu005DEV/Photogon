@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.52 (1 January 2027)
+
+- **iPhone photos (HEIC) open on a Mac.** macOS can read them, so Photogon asks it to. They open the right way up, with their colors, and a photo that is
+  called `.jpg` by mistake opens as well. On Linux it works with the small package `libheif-examples` (Fedora: `libheif-tools`, Arch: `libheif`). On Windows Photogon says
+  what to do instead: how these photos are packed is patented. File > Open, dragging in, placing, batch jobs and all other ways of opening a picture take them.
+- **Double-clicking a Photogon project in the Finder opens it**, also while Photogon runs. Pictures, PSD files and raw photos have Photogon under Open With, and can be dropped on
+  Photogon in the Dock. They keep the program that opens them now.
+- **Quit in the Dock's menu asks about unsaved work.**
+- **Hold H and press on the picture** to see all of it with a frame round the pointer. Move the frame and let go: that part is shown, at the zoom from before.
+- **Caps Lock** turns the brush ring and the tool pointers into a crosshair, and back.
+
+*What is for a Mac only is UNTESTED: it was built without one.*
+
 ## 0.4.51 (31 December 2026)
 
 **Photogon tells you about new versions and updates itself.** Once a day, when it starts, it asks GitHub for the number of the newest version.
